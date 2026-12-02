@@ -141,7 +141,8 @@ const draftPill = a => a.status === 'submitted' ? `<span class="pill p-draft">${
 const verdictOf = r => r.ev ? r.ev.verdict : 'none';
 const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
 const LOC = () => (st.settings.locations?.subcities || []).slice().sort(byName);
-const subNames = () => { const n = new Set(LOC().map(x => x.name)); hotelList().forEach(h => h.subcity && n.add(h.subcity)); return [...n].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })); };
+// Filters offer only the sub-cities created in Administration; hotel records are used only until that list exists
+const subNames = () => { const L = LOC().map(x => x.name); const n = new Set(L.length ? L : hotelList().map(h => h.subcity).filter(Boolean)); return [...n].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })); };
 const woredasOf = sub => { const x = LOC().find(c => c.name === sub); return x ? (x.woredas || []).slice().sort(byName).map(w => w.name) : []; };
 const saveLocs = list => save('settings', 'locations', { subcities: list, updatedAt: Date.now() });
 const woredaOpts = (sub, cur, all = 'Select woreda…') => { const ws = woredasOf(sub); if (cur && !ws.includes(cur)) ws.unshift(cur); return `<option value="">${sub ? (ws.length ? all : 'No woredas under this sub-city') : 'Choose a sub-city first'}</option>` + ws.map(w => `<option ${w === cur ? 'selected' : ''}>${esc(w)}</option>`).join(''); };
