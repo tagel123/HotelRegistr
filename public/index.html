@@ -78,7 +78,7 @@ main{padding:22px clamp(16px,3vw,36px) 64px;max-width:1320px;width:100%}
 .btn.del{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
 .btn.sm{min-height:36px;padding:5px 12px;font-size:14px}
 .btn:disabled{opacity:.45;pointer-events:none}
-input[type=text],input[type=number],input[type=date],input[type=email],input[type=search],select,textarea{border:1px solid var(--line);background:var(--surf);border-radius:12px;padding:9px 12px;min-height:44px;font-size:16px;width:100%;transition:border-color .15s,box-shadow .15s}
+input[type=text],input[type=password],input[type=number],input[type=date],input[type=email],input[type=search],select,textarea{border:1px solid var(--line);background:var(--surf);border-radius:12px;padding:9px 12px;min-height:44px;font-size:16px;width:100%;transition:border-color .15s,box-shadow .15s}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px var(--okbg)}
 textarea{min-height:64px;resize:vertical}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--mut);font-weight:500}
@@ -195,9 +195,13 @@ fieldset{border:0;margin:0 0 18px;padding:0}
 select:disabled{opacity:.55;cursor:not-allowed;background:var(--surf2)}
 svg.i.big{width:40px;height:40px;color:var(--ink)}
 .flag.b{display:flex}
+.roles4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.rolecard{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surf)}.rolecard .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--surf2);flex:none}.rolecard p{margin:4px 0 0;font-size:12.5px;color:var(--mut);line-height:1.45}
+code.pw{font:600 16px ui-monospace,monospace;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:2px 8px;letter-spacing:.04em;user-select:all}
+.me a{color:inherit;text-decoration:none}.me a:hover b{text-decoration:underline}
 @media(min-width:1101px) and (max-width:1380px){.oc{display:none}}
 @media(max-width:1100px){.stk thead{display:none}.stk tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stk td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stk td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stk td:empty{display:none}.acts{justify-content:flex-start}}
-@media(max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.summary{grid-template-columns:repeat(3,minmax(0,1fr))}.summary>.row{grid-column:1/-1}.cats{top:84px}}
+@media(max-width:1180px){.roles4{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.summary{grid-template-columns:repeat(3,minmax(0,1fr))}.summary>.row{grid-column:1/-1}.cats{top:84px}}
 @media(max-width:900px){
 .bn-sys{max-width:200px}
 .admgrid{grid-template-columns:minmax(0,1fr)}.admlist{border-right:0;padding-right:0;border-bottom:1px solid var(--line);padding-bottom:16px}
@@ -212,7 +216,8 @@ aside,.rail aside{position:fixed;left:0;top:0;bottom:0;width:272px;border-right:
 .summary{position:static}
 .hero{grid-template-columns:auto minmax(0,1fr)}.hero .cmp{grid-column:1/-1}}
 @media(max-width:640px){
-.me>span{display:none}.me{padding:4px}
+.roles4{grid-template-columns:minmax(0,1fr)}
+.me>a{display:none}.me{padding:4px}
 .bn-sys{display:none}.banner{gap:12px;padding:12px 16px}.oflag{width:60px;height:30px}.bn-names small{font-size:10.5px}
 .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}
 .hero{grid-template-columns:minmax(0,1fr)}.badge-seal{width:84px;height:84px}
@@ -859,6 +864,7 @@ const P = {
   alert: '<path d="M12 3 2 20h20z"/><path d="M12 9v5M12 17.5v.5"/>', arrowUp: '<path d="M12 19V5M5 12l7-7 7 7"/>', arrowDown: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
   equal: '<path d="M5 9h14M5 15h14"/>', back: '<path d="M15 6l-6 6 6 6"/>', next: '<path d="M9 6l6 6-6 6"/>', spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', unlock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', key: '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14 9l2 2"/>', send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
   logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>', shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>', pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
   cog: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', save: '<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/>',
@@ -897,7 +903,7 @@ async function save(col, id, obj) {
   if (!st.db) { persistLocal(); return; }
   const prev = queues[key] || Promise.resolve();
   queues[key] = prev.then(() => st.db.collection(col).doc(id).set(JSON.parse(JSON.stringify(obj)))).catch(e => {
-    if (e && e.message === '403') { st.adminOk = false; render(); toast('Administrator password needed for this change.'); }
+    if (e && e.message === '403') { toast('Your role does not allow this change.'); st.pull && st.pull(true); }
     else if (e && e.code === 'invalid_argument') { st.canWrite = false; render(); toast('You have view-only access – changes are not saved.'); }
     else if (e && e.code === 'quota_exceeded') toast('Storage is full: ' + (e.message || 'delete old records'));
     else toast('Could not save – will retry on next change.');
@@ -916,9 +922,9 @@ const isTyping = () => { const a = document.activeElement; return a && (a.tagNam
 async function initApi() {
   const j = async (url, opt) => { const r = await fetch(url, { headers: { 'Content-Type': 'application/json', ...(st.adminKey ? { 'X-Admin-Key': st.adminKey } : {}) }, ...opt }); if (r.status === 401) { location.href = 'login'; throw new Error('401'); } if (!r.ok) throw new Error(r.status); return r.status === 204 ? null : r.json(); };
   let rev = -1;
-  const pull = async () => {
+  const pull = async force => {
     try {
-      const x = await j('api/rev'); if (x.rev === rev) return;
+      const x = await j('api/rev'); if (x.rev === rev && !force) return;
       const d = await j('api/state'); rev = d.rev; st.hotels = d.hotels; st.assess = d.assessments; st.settings = d.settings || {}; st.adminRequired = !!d.adminRequired; st.me = d.me || null; if (!st.adminRequired || st.me?.role === 'admin') st.adminOk = true;
       st.city = st.settings.system?.city || ''; setBrand();
       setConn('Server database · live', 'ok'); st.ready = true; if (!isTyping()) render();
@@ -959,9 +965,16 @@ const assessOf = hid => Object.entries(st.assess).map(([id, a]) => ({ id, ...a }
 const latestFinal = hid => assessOf(hid).find(a => a.status === 'final');
 const hotelFor = a => { const h = st.hotels[a.hotelId] || {}; return { ...h, currentStar: a.curStar ?? h.currentStar }; };
 const evalA = a => E.evaluate(S, hotelFor(a), a);
-const ro = () => !st.canWrite;
+const isApi = () => window.HSR_BACKEND === 'api';
+const ROLE_INFO = { admin: ['Administrator', 'shield', 'Everything: users, sub-cities and woredas, settings, backup and restore, plus all supervisor work.'],
+  supervisor: ['Supervisor', 'award', 'Registers hotels and assesses; finalises or reopens assessments; deletes hotels.'],
+  inspector: ['Inspector', 'clip', 'Registers and edits hotels; fills in assessments and submits them for review.'],
+  viewer: ['Viewer', 'eye', 'Read-only: dashboard, hotel register and results.'] };
+const may = perm => !isApi() || !st.me ? (perm === 'write' || perm === 'finalise' || perm === 'remove' ? st.canWrite : true) : !!st.me.perms?.[perm];
+const ro = () => !st.canWrite || !may('write');
 const dis = () => ro() ? 'disabled' : '';
 const rows = () => hotelList().map(h => { const a = latestFinal(h.id); return { h, a, ev: a ? evalA(a) : null, any: assessOf(h.id)[0] }; });
+const draftPill = a => a.status === 'submitted' ? `<span class="pill p-draft">${I('send')}Awaiting review</span>` : `<span class="pill p-draft">${I('edit')}Draft</span>`;
 const verdictOf = r => r.ev ? r.ev.verdict : 'none';
 const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
 const LOC = () => (st.settings.locations?.subcities || []).slice().sort(byName);
@@ -996,7 +1009,7 @@ window.addEventListener('scroll', hideTip, { passive: true });
 
 // ---------- routing & shell ----------
 const MENU = [['dashboard', 'Dashboard', 'dash'], ['hotels', 'Hotel register', 'hotel'], ['assess', 'Assessment', 'clip'], ['report', 'Result', 'award'], ['standard', 'Standard', 'book'], ['admin', 'Administration', 'shield']];
-const TITLES = { dashboard: ['Overview', 'City dashboard'], hotels: ['Registry', 'Hotel register'], hotel: ['Registry', 'Hotel profile'], assess: ['Inspection', 'Assessment'], report: ['Inspection', 'Result & recommendation'], standard: ['Reference', 'ES 3808-1:2014'], admin: ['System', 'Administration'] };
+const TITLES = { dashboard: ['Overview', 'City dashboard'], hotels: ['Registry', 'Hotel register'], hotel: ['Registry', 'Hotel profile'], assess: ['Inspection', 'Assessment'], report: ['Inspection', 'Result & recommendation'], standard: ['Reference', 'ES 3808-1:2014'], admin: ['System', 'Administration'], account: ['Account', 'My account'] };
 const VIEWS = Object.keys(TITLES);
 const closeDrawer = () => $('#shell').classList.remove('drawer');
 function go(v) { closeDrawer(); if (location.hash !== '#' + v) location.hash = v; else { st.view = v; render(); } }
@@ -1010,12 +1023,12 @@ let obs = null;
 function render() {
   const v = st.view, cur = v === 'hotel' ? 'hotels' : v;
   const below = st.ready ? rows().filter(r => r.ev && r.ev.verdict === 'below').length : 0;
-  $('#menu').innerHTML = MENU.map(([k, l, ic]) => `<a href="#${k}" data-label="${l}" aria-current="${k === cur ? 'page' : 'false'}">${I(ic)}<span>${l}</span>${k === 'dashboard' && below ? `<em class="badge" title="Hotels below their rating">${below}</em>` : ''}</a>`).join('');
+  $('#menu').innerHTML = MENU.filter(([k]) => k !== 'admin' || may('admin')).map(([k, l, ic]) => `<a href="#${k}" data-label="${l}" aria-current="${k === cur ? 'page' : 'false'}">${I(ic)}<span>${l}</span>${k === 'dashboard' && below ? `<em class="badge" title="Hotels below their rating">${below}</em>` : ''}</a>`).join('');
   const [cr, ti] = TITLES[v]; $('#crumb').textContent = cr; $('#title').textContent = ti;
   if (!st.ready) return;
   TIPS.clear(); tipN = 0; hideTip();
   const app = $('#app');
-  const html = v === 'hotels' ? vHotels() : v === 'hotel' ? vHotel() : v === 'assess' ? vAssess() : v === 'report' ? vReport() : v === 'standard' ? vStandard() : v === 'admin' ? vAdmin() : vDash();
+  const html = v === 'hotels' ? vHotels() : v === 'hotel' ? vHotel() : v === 'assess' ? vAssess() : v === 'report' ? vReport() : v === 'standard' ? vStandard() : v === 'admin' ? vAdmin() : v === 'account' ? vAccount() : vDash();
   $('#tact').innerHTML = topActions(v);
   app.innerHTML = `<div class="view">${html}</div>`;
   drawAll();
@@ -1025,7 +1038,7 @@ function render() {
   app.querySelectorAll('.fig').forEach(f => obs.observe(f));
 }
 function topActions(v) {
-  const me = window.HSR_BACKEND === 'api' && st.me ? `<span class="me" title="Signed in">${I(st.me.role === 'admin' ? 'shield' : 'clip')}<span><b>${esc(st.me.user)}</b> · ${st.me.role === 'admin' ? 'Administrator' : 'Inspector'}</span><form method="post" action="logout"><button class="ib" data-tip="Sign out" aria-label="Sign out">${I('logout')}</button></form></span>` : '';
+  const me = window.HSR_BACKEND === 'api' && st.me ? `<span class="me">${I(ROLE_INFO[st.me.role]?.[1] || 'user')}<a href="#account" title="My account"><b>${esc(st.me.name || st.me.user)}</b> · ${ROLE_INFO[st.me.role]?.[0] || st.me.role}</a><form method="post" action="logout"><button class="ib" data-tip="Sign out" aria-label="Sign out">${I('logout')}</button></form></span>` : '';
   return actions(v) + me;
 }
 function actions(v) {
@@ -1164,7 +1177,7 @@ function hotelTable(list) {
   ${list.map(r => `<tr><td><div class="who"><span class="ava">${esc(initials(r.h.name))}</span><div><b>${esc(r.h.name)}</b><small>Licence ${esc(r.h.licence || '—')}</small></div></div></td>
   <td class="oc">${esc(r.h.subcity || '')}${r.h.woreda ? ' · ' + esc(r.h.woreda) : ''}</td><td class="n oc">${esc(r.h.rooms || '—')}</td><td class="n"><span class="stars">${stars(Number(r.h.currentStar || 0))}</span></td>
   <td class="n">${r.ev ? `<span class="stars">${stars(r.ev.achieved)}</span>` : '—'}</td><td class="n">${r.ev ? fmt(r.ev.sec.S1.pct) + '% / ' + fmt(r.ev.sec.S2.pct) + '%' : '—'}</td>
-  <td>${r.ev ? vPill(r.ev.verdict) + (r.ev.remedy ? ` <span class="pill p-draft">${I('clock')}Fix by ${esc(addMonths(r.a.date, S.remedyMonths))}</span>` : '') : r.any ? `<span class="pill p-draft">${I('edit')}Draft</span>` : '<span class="pill p-none">Not assessed</span>'}</td>
+  <td>${r.ev ? vPill(r.ev.verdict) + (r.ev.remedy ? ` <span class="pill p-draft">${I('clock')}Fix by ${esc(addMonths(r.a.date, S.remedyMonths))}</span>` : '') : r.any ? draftPill(r.any) : '<span class="pill p-none">Not assessed</span>'}</td>
   <td><div class="acts"><button class="ib" data-edit="${esc(r.h.id)}" data-tip="Profile" aria-label="Profile">${I('edit')}</button><button class="ib" data-assess="${esc(r.h.id)}" data-tip="${r.any && r.any.status !== 'final' ? 'Continue draft' : 'New assessment'}" aria-label="Assess" ${dis()}>${I('play')}</button>${r.a ? `<button class="ib" data-open-report="${esc(r.a.id)}" data-tip="Result" aria-label="Result">${I('award')}</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div>`;
 }
 function emptyState() {
@@ -1204,8 +1217,8 @@ function vHotel() {
   <section class="card" style="margin-top:18px"><header><div class="grow"><h2>What the hotel has</h2><p>Room count and floors feed the compulsory-requirement and lift checks.</p></div></header><div class="formgrid">${INV.map(([k, l]) => inp(k, l, 'number', 'min="0" step="any"')).join('')}</div>
   <p class="plabel" style="margin-top:16px">Facilities and services on site</p><div class="chipset">${FAC.map(([k, l]) => `<label class="chip"><input type="checkbox" name="fac_${k}" ${h.fac?.[k] ? 'checked' : ''} ${dis()}>${I('check')}${l}</label>`).join('')}</div>
   <label class="f" style="margin-top:14px">Other notes<textarea name="notes" ${dis()}>${esc(h.notes || '')}</textarea></label></section>
-  ${h.id ? `<section class="card tcard" style="margin-top:18px"><header><h2>Assessment history</h2></header>${hist.length ? `<div class="scroll"><table class="stk"><thead><tr><th>Date</th><th>Inspector</th><th>Result</th><th class="n">Open</th></tr></thead><tbody>${hist.map(a => { const ev = evalA(a); return `<tr><td>${esc(a.date)}</td><td>${esc(a.inspector || '')}</td><td>${a.status === 'final' ? `<span class="stars">${stars(ev.achieved)}</span> ${vPill(ev.verdict)}` : `<span class="pill p-draft">${I('edit')}Draft</span>`}</td><td><div class="acts"><button type="button" class="ib" data-open-assess="${esc(a.id)}" data-tip="Assessment" aria-label="Open assessment">${I('clip')}</button><button type="button" class="ib" data-open-report="${esc(a.id)}" data-tip="Result" aria-label="Open result">${I('award')}</button></div></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="note" style="padding:0 20px 18px">No assessments yet.</p>'}</section>
-  <div class="row" style="margin-top:18px"><button type="button" class="btn del" data-act="del-hotel" ${dis()}>${I('trash')}${st.confirmDel ? 'Click again to delete hotel and its assessments' : 'Delete hotel'}</button></div>` : ''}</form>`;
+  ${h.id ? `<section class="card tcard" style="margin-top:18px"><header><h2>Assessment history</h2></header>${hist.length ? `<div class="scroll"><table class="stk"><thead><tr><th>Date</th><th>Inspector</th><th>Result</th><th class="n">Open</th></tr></thead><tbody>${hist.map(a => { const ev = evalA(a); return `<tr><td>${esc(a.date)}</td><td>${esc(a.inspector || '')}</td><td>${a.status === 'final' ? `<span class="stars">${stars(ev.achieved)}</span> ${vPill(ev.verdict)}` : draftPill(a)}</td><td><div class="acts"><button type="button" class="ib" data-open-assess="${esc(a.id)}" data-tip="Assessment" aria-label="Open assessment">${I('clip')}</button><button type="button" class="ib" data-open-report="${esc(a.id)}" data-tip="Result" aria-label="Open result">${I('award')}</button></div></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="note" style="padding:0 20px 18px">No assessments yet.</p>'}</section>
+  <div class="row" style="margin-top:18px"><button type="button" class="btn del" data-act="del-hotel" ${may('remove') && !ro() ? '' : 'disabled title="Only supervisors and administrators can delete hotels"'}>${I('trash')}${st.confirmDel ? 'Click again to delete hotel and its assessments' : 'Delete hotel'}</button></div>` : ''}</form>`;
 }
 
 // ---------- assessment ----------
@@ -1217,7 +1230,7 @@ function vAssess() {
     const hs = hotelList(); if (!hs.length) return emptyState();
     return `<p class="note" style="margin:0 0 14px">Choose the hotel. The assessment covers every criterion, whatever star the hotel holds today.</p><section class="card tcard"><div class="scroll"><table class="stk"><thead><tr><th>Hotel</th><th class="n">Held</th><th>Latest</th><th class="n"></th></tr></thead><tbody>${hs.map(h => { const x = assessOf(h.id)[0]; return `<tr><td><div class="who"><span class="ava">${esc(initials(h.name))}</span><b>${esc(h.name)}</b></div></td><td class="n"><span class="stars">${stars(Number(h.currentStar || 0))}</span></td><td>${x ? esc(x.date) + (x.status === 'final' ? ' · final' : ' · draft') : '—'}</td><td><div class="acts"><button class="btn sm pri" data-assess="${esc(h.id)}" ${dis()}>${I('play')}${x && x.status !== 'final' ? 'Continue draft' : 'New assessment'}</button></div></td></tr>`; }).join('')}</tbody></table></div></section>`;
   }
-  const h = hotelFor(a), ev = evalA(a), fin = a.status === 'final', d = (ro() || fin) ? 'disabled' : '';
+  const h = hotelFor(a), ev = evalA(a), fin = a.status === 'final', d = (ro() || fin) ? 'disabled' : '', canFin = may('finalise') && st.canWrite;
   const mandMet = ev.reqs.filter(r => r.met !== null).length;
   const catBtn = (id, name, sub, p) => `<button data-cat="${id}" aria-current="${st.cat === id}">${ring(p)}<span>${esc(name)}</span><small>${sub}</small></button>`;
   const nav = catBtn('mand', 'Compulsory', `${mandMet}/${ev.reqs.length}`, mandMet / ev.reqs.length) +
@@ -1244,13 +1257,13 @@ function vAssess() {
     }).join('');
   }
   const ids = ['mand', ...S.categories.map(c => c.id)], i = ids.indexOf(st.cat);
-  const pager = `<div class="row" style="margin-top:6px">${i > 0 ? `<button class="btn" data-cat="${ids[i - 1]}">${I('back')}Previous</button>` : ''}<span class="grow"></span>${i < ids.length - 1 ? `<button class="btn pri" data-cat="${ids[i + 1]}">Next${I('next')}</button>` : `<button class="btn pri" data-act="finalise" ${ro() || fin ? 'disabled' : ''}>${I('lock')}Finalise assessment</button>`}</div>`;
+  const pager = `<div class="row" style="margin-top:6px">${i > 0 ? `<button class="btn" data-cat="${ids[i - 1]}">${I('back')}Previous</button>` : ''}<span class="grow"></span>${i < ids.length - 1 ? `<button class="btn pri" data-cat="${ids[i + 1]}">Next${I('next')}</button>` : (canFin ? `<button class="btn pri" data-act="finalise" ${fin ? 'disabled' : ''}>${I('lock')}Finalise assessment</button>` : `<button class="btn pri" data-act="submit" ${ro() || fin || a.status === 'submitted' ? 'disabled' : ''}>${I('send')}${a.status === 'submitted' ? 'Submitted for review' : 'Submit for review'}</button>`)}</div>`;
   const m = (lab, val, pct) => `<div class="m"><small>${lab}</small><b>${val}</b>${pct != null ? `<div class="mini"><i data-w="${Math.min(100, pct).toFixed(1)}" style="width:0"></i></div>` : ''}</div>`;
-  return `<div class="filters"><div class="who"><span class="ava">${esc(initials(h.name))}</span><div><b>${esc(h.name || 'Hotel')}</b><small><span class="stars">${stars(Number(h.currentStar || 0))}</span> held · ${fin ? 'final' : 'draft, saved automatically'}</small></div></div><span class="grow"></span>
+  return `<div class="filters"><div class="who"><span class="ava">${esc(initials(h.name))}</span><div><b>${esc(h.name || 'Hotel')}</b><small><span class="stars">${stars(Number(h.currentStar || 0))}</span> held · ${fin ? 'final' : a.status === 'submitted' ? 'awaiting review by a supervisor' : 'draft, saved automatically'}</small></div></div><span class="grow"></span>
     <label class="f" style="flex:0 1 170px">Date<input type="date" id="adate" value="${esc(a.date)}" ${d}></label><label class="f" style="flex:0 1 240px">Inspector(s)<input type="text" id="ainsp" value="${esc(a.inspector || '')}" ${d}></label></div>
   <section class="card summary" aria-live="polite">${m('Section 1', fmt(ev.sec.S1.pct) + '%', ev.sec.S1.pct)}${m('Section 2', fmt(ev.sec.S2.pct) + '%', ev.sec.S2.pct)}${m('Points support', sLab(ev.pointsStar))}${m('Compulsory cap', sLab(ev.cap))}
     <div class="m"><small>Result · ${ev.answeredItems}/${ev.totalItems} criteria</small><b class="stars">${ev.achieved ? stars(ev.achieved) : 'Not rated'}</b></div>
-    <div class="row">${vPill(ev.verdict)}${fin ? `<button class="ib" data-act="reopen" data-tip="Reopen to edit" aria-label="Reopen" ${dis()}>${I('unlock')}</button>` : `<button class="ib" data-act="finalise" data-tip="Finalise" aria-label="Finalise" ${dis()}>${I('lock')}</button>`}</div></section>
+    <div class="row">${vPill(ev.verdict)}${canFin ? (fin ? `<button class="ib" data-act="reopen" data-tip="Reopen to edit" aria-label="Reopen">${I('unlock')}</button>` : `<button class="ib" data-act="finalise" data-tip="Finalise" aria-label="Finalise">${I('lock')}</button>`) : fin ? '' : `<button class="ib" data-act="submit" data-tip="${a.status === 'submitted' ? 'Submitted for review' : 'Submit for review'}" aria-label="Submit for review" ${ro() || a.status === 'submitted' ? 'disabled' : ''}>${I('send')}</button>`}</div></section>
   <div class="assess"><nav class="card cats" aria-label="Assessment sections">${nav}</nav><div>${body}${pager}</div></div>`;
 }
 function visitCat(id) {
@@ -1288,7 +1301,7 @@ function vReport() {
   else if (ev.verdict === 'above') rec = `<p>The hotel meets every requirement for <b>${E.starLabel(ev.achieved)}</b>. Recommend it applies for regrading.</p>` + (ev.achieved < 6 ? gapHtml(ev, ev.achieved + 1, `Further path to ${E.starLabel(ev.achieved + 1)}`) : '');
   else rec = `<p>The hotel keeps its ${E.starLabel(cur)} rating.</p>` + (cur < 6 ? gapHtml(ev, cur + 1, `Path to ${E.starLabel(cur + 1)}`) : '');
   const unmet = ev.reqs.filter(r => r.met !== true);
-  return `${a.status !== 'final' ? `<div class="flag">${I('edit')}<div><b>Draft.</b> This result is provisional until the assessment is finalised.</div></div>` : ''}
+  return `${a.status !== 'final' ? `<div class="flag">${I(a.status === 'submitted' ? 'send' : 'edit')}<div><b>${a.status === 'submitted' ? 'Awaiting review.' : 'Draft.'}</b> This result is provisional until a supervisor or administrator finalises the assessment.</div></div>` : ''}
   ${!ev.complete ? `<div class="flag">${I('alert')}<div>${ev.totalItems - ev.answeredItems} criteria and ${ev.reqs.filter(r => r.met === null).length} compulsory requirements are not yet recorded; they count as zero / not met.</div></div>` : ''}
   <section class="hero ${ev.verdict === 'below' ? 'below' : ''}">${SEAL(ev.achieved)}<div><div style="font-size:13px;color:rgb(255 255 255/.75)">${esc(h.name)} · assessed ${esc(a.date)}${a.inspector ? ' by ' + esc(a.inspector) : ''}</div><h2>${head}</h2><p>${why}</p></div>
     <div class="cmp"><div><small>Held</small>${sLab(cur)}</div>${I(VI[ev.verdict])}<div><small>Assessed</small>${sLab(ev.achieved)}</div><div><small>Total</small>${Math.round(ev.total.pct)}%</div></div></section>
@@ -1336,8 +1349,7 @@ function vStandard() {
 
 // ---------- administration ----------
 function vAdmin() {
-  if (window.HSR_BACKEND === 'api' && st.adminRequired && !st.adminOk) return `<section class="card empty" style="max-width:520px;margin:20px auto">${I('lock', 'i big')}<h2 style="margin-top:8px">Administrator access</h2><p class="note">Sign out and sign in with the administrator account, or enter the administrator password here to manage sub-cities, woredas, settings and data.</p>
-    <form data-form="unlock" class="row" style="justify-content:center;margin-top:12px"><input type="password" id="adm-key" placeholder="Administrator password" autocomplete="current-password" style="max-width:280px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;font-size:16px;background:var(--surf)"><button class="btn pri">${I('unlock')}Unlock</button></form></section>`;
+  if (isApi() && !may('admin')) return `<section class="card empty" style="max-width:520px;margin:20px auto">${I('lock', 'i big')}<h2 style="margin-top:8px">Administrators only</h2><p class="note">Ask an administrator if you need a change to users, sub-cities, woredas or settings.</p></section>`;
   const locs = LOC(), hs = hotelList(), A = Object.values(st.assess);
   const hotelsIn = (sub, wor) => hs.filter(h => h.subcity === sub && (wor === undefined || h.woreda === wor)).length;
   if (!locs.some(c => c.name === st.selSub)) st.selSub = locs[0]?.name || '';
@@ -1364,16 +1376,58 @@ function vAdmin() {
         ${st.renWor ? `<form data-form="ren-wor" class="row" style="margin-top:12px;flex-wrap:nowrap"><label class="f grow">Rename woreda<input type="text" id="ren-wor" value="${esc((sel.woredas || []).find(w => w.id === st.renWor)?.name || '')}"></label><button class="btn pri" style="align-self:flex-end">${I('save')}Save</button><button type="button" class="btn" style="align-self:flex-end" data-act="ren-wor-cancel">Cancel</button></form>` : ''}`
         : '<div class="empty" style="padding:30px 10px">' + I('pin') + '<p class="note">Select or add a sub-city to manage its woredas.</p></div>'}</div>
     </div></section>
+  ${isApi() ? usersCard() : ''}
   <div class="grid2 even"><section class="card"><header><div class="grow"><h2>System settings</h2><p>Shown in the banner beside the Oromia flag and on copied reports.</p></div></header>
     <form data-form="sys" class="formgrid" style="grid-template-columns:minmax(0,1fr)"><label class="f">Administration name (English)<input type="text" id="sys-city" value="${esc(st.settings.system?.city || DEF_EN)}" ${dis()}></label><label class="f">Administration name (Afaan Oromo)<input type="text" id="sys-cityom" value="${esc(st.settings.system?.cityOm || DEF_OM)}" lang="om" ${dis()}></label><div><button class="btn pri" ${dis()}>${I('save')}Save</button></div></form></section>
   <section class="card"><header><div class="grow"><h2>Data</h2><p>${window.HSR_BACKEND === 'api' ? 'Download a backup regularly. Restoring replaces all hotels, assessments and settings with the file contents.' : 'Sample records can be removed here.'}</p></div></header>
     <div class="row">${window.HSR_BACKEND === 'api' ? `<a class="btn pri" href="api/export" download>${I('down')}Download backup</a><label class="btn">${I('up')}Restore from backup…<input type="file" id="importFile" accept="application/json,.json" hidden ${dis()}></label>` : ''}
     <button class="btn del" data-act="del-samples" ${samples && !ro() ? '' : 'disabled'}>${I('trash')}${st.confirmSamples ? 'Click again to remove' : 'Remove sample records'} (${samples})</button></div></section></div>
-  <section class="card" style="margin-top:18px"><header><div class="grow"><h2>Access</h2></div>${window.HSR_BACKEND === 'api' && st.adminRequired && st.me?.role !== 'admin' ? `<button class="btn" data-act="adm-lock">${I('lock')}Lock administration</button>` : ''}</header>
-    <ul class="checks">${window.HSR_BACKEND === 'api' ? `<li><span class="ok">${I('check')}</span><span>Inspectors sign in on the sign-in page with <b>APP_USER</b> / <b>APP_PASSWORD</b>; administrators with <b>ADMIN_USER</b> / <b>ADMIN_PASSWORD</b> (Render dashboard → Environment). You are signed in as <b>${esc(st.me?.user || '')}</b> (${st.me?.role === 'admin' ? 'administrator' : 'inspector'}).</span></li>
-    <li><span class="${st.adminRequired ? 'ok' : 'q'}">${I(st.adminRequired ? 'check' : 'alert')}</span><span>${st.adminRequired ? 'Area lists, settings and restore are limited to the administrator account.' : 'No ADMIN_PASSWORD is set, so every signed-in user can change area lists and settings. Add ADMIN_PASSWORD in Render to restrict this.'}</span></li>
-    <li><span class="ok">${I('check')}</span><span>Sessions last 12 hours. Changing a password in Render and redeploying signs everyone out.</span></li>`
-    : `<li><span class="ok">${I('check')}</span><span>Who can view or edit is set from this page's Share menu. Contributors and above can change data.</span></li>`}</ul></section>`;
+  ${isApi() ? '' : `<section class="card" style="margin-top:18px"><header><div class="grow"><h2>Access</h2></div></header><ul class="checks"><li><span class="ok">${I('check')}</span><span>Who can view or edit is set from this page's Share menu. Contributors and above can change data.</span></li></ul></section>`}`;
+}
+// ---------- users (server mode) ----------
+const genPw = () => { const c = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const r = crypto.getRandomValues(new Uint32Array(12)); return [...r].map(x => c[x % c.length]).join(''); };
+async function api(url, method = 'GET', body) {
+  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { location.href = 'login'; throw new Error('401'); }
+  const d = r.status === 204 ? {} : await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.message || d.error || ('Error ' + r.status));
+  return d;
+}
+async function loadUsers() { st.usersLoading = true; try { const d = await api('api/users'); st.users = d.users; st.builtinUsers = d.builtin; } catch (e) { toast(e.message); st.users = []; } st.usersLoading = false; if (st.view === 'admin') render(); }
+const roleSel = (id, cur, extra = '') => `<select ${id ? `id="${id}"` : ''} ${extra}>${Object.entries(ROLE_INFO).map(([k, [l]]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+const when = t => { if (!t) return 'Never'; const d = new Date(t), m = (Date.now() - d) / 6e4; return m < 1 ? 'Just now' : m < 60 ? Math.round(m) + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : d.toISOString().slice(0, 10); };
+function usersCard() {
+  if (!st.users && !st.usersLoading) loadUsers();
+  const U = st.users || [], counts = Object.fromEntries(Object.keys(ROLE_INFO).map(k => [k, U.filter(u => u.role === k && u.active).length]));
+  return `<section class="card tcard" style="margin-top:18px"><header><div class="grow"><h2>Users and roles</h2><p>Give each person their own sign-in and the role that matches their work. Role changes apply immediately.</p></div>
+    <button class="btn pri" data-act="user-new">${I('plus')}Add user</button></header>
+    <div style="padding:0 20px"><div class="roles4">${Object.entries(ROLE_INFO).map(([k, [l, ic, d]]) => `<div class="rolecard"><span class="ic">${I(ic)}</span><div><b>${l}</b> <span class="note">· ${counts[k] || 0} active</span><p>${d}</p></div></div>`).join('')}</div>
+    ${st.newPw ? `<div class="flag" style="margin-top:14px">${I('key')}<div class="grow"><b>Give this password to ${esc(st.newPw.who)}:</b> <code class="pw">${esc(st.newPw.pw)}</code><br><span class="note">It is shown only once. They can change it under My account after signing in.</span></div><button class="btn sm" data-act="copy-pw">${I('copy')}Copy</button><button class="ib" data-act="hide-pw" aria-label="Dismiss" data-tip="Dismiss">${I('x')}</button></div>` : ''}
+    ${st.userForm ? `<form data-form="user-new" class="card" style="margin-top:14px;background:var(--surf2)"><h3 style="margin-bottom:12px">New user</h3><div class="formgrid">
+      <label class="f">Full name<input type="text" id="nu-name" required maxlength="80" placeholder="e.g. Chaltu Bekele"></label>
+      <label class="f">User name<input type="text" id="nu-user" required pattern="[a-z0-9._-]{3,32}" placeholder="e.g. chaltu.b" autocapitalize="none" spellcheck="false" title="3–32 lowercase letters, digits, dot, dash or underscore"></label>
+      <label class="f">Role${roleSel('nu-role', 'inspector')}</label>
+      <label class="f">Temporary password<span class="row" style="flex-wrap:nowrap;gap:6px"><input type="text" id="nu-pw" required minlength="8" value="${genPw()}" autocomplete="off" spellcheck="false"><button type="button" class="ib" data-act="gen-pw" data-tip="Generate another" aria-label="Generate password">${I('spark')}</button></span></label></div>
+      <div class="row" style="margin-top:14px"><button class="btn pri">${I('plus')}Create user</button><button type="button" class="btn" data-act="user-cancel">Cancel</button></div></form>` : ''}</div>
+    ${st.usersLoading && !st.users ? '<p class="note" style="padding:16px 20px">Loading users…</p>' : `<div class="scroll" style="margin-top:14px"><table class="stk"><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Last sign-in</th><th class="n">Actions</th></tr></thead><tbody>
+    ${U.map(u => { const self = u.username === st.me?.user; return `<tr><td><div class="who"><span class="ava">${esc(initials(u.name || u.username))}</span><div><b>${esc(u.name || u.username)}${self ? ' <span class="note">(you)</span>' : ''}</b><small>${esc(u.username)}</small></div></div></td>
+      <td>${roleSel('', u.role, `data-user-role="${esc(u.id)}" aria-label="Role for ${esc(u.username)}" ${self ? 'disabled' : ''} style="max-width:180px;min-height:38px"`)}</td>
+      <td>${u.active ? `<span class="pill p-above">${I('check')}Active</span>` : `<span class="pill p-below">${I('lock')}Disabled</span>`}</td><td>${when(u.lastLogin)}</td>
+      <td><div class="acts"><button class="ib" data-user-reset="${esc(u.id)}" data-tip="Reset password" aria-label="Reset password">${I('key')}</button>
+      <button class="ib" data-user-toggle="${esc(u.id)}" data-tip="${u.active ? 'Disable sign-in' : 'Enable sign-in'}" aria-label="${u.active ? 'Disable' : 'Enable'}" ${self ? 'disabled' : ''}>${I(u.active ? 'lock' : 'unlock')}</button>
+      <button class="ib danger" data-user-del="${esc(u.id)}" data-tip="${st.confirmUser === u.id ? 'Click again to delete' : 'Delete user'}" aria-label="Delete user" ${self ? 'disabled' : ''}>${I('trash')}</button></div></td></tr>`; }).join('') || '<tr><td colspan="5" class="note">No users yet. Add the first one above.</td></tr>'}</tbody></table></div>`}
+    <p class="note" style="padding:12px 20px 18px;margin:0">${I('alert')} Built-in accounts managed in the Render dashboard (Environment): ${(st.builtinUsers || []).map(b => `<b>${esc(b.username)}</b> (${ROLE_INFO[b.role][0]})`).join(', ') || 'none'}. Keep the built-in administrator as an emergency account and give everyone else a personal user.</p></section>`;
+}
+// ---------- my account ----------
+function vAccount() {
+  if (!isApi() || !st.me) return `<section class="card empty">${I('user', 'i big')}<h2>My account</h2><p class="note">Accounts are managed by Claude's Share menu for this version.</p></section>`;
+  const r = ROLE_INFO[st.me.role] || [st.me.role, 'user', ''];
+  return `<div class="grid2 even" style="margin-top:0"><section class="card"><header><span class="ava" style="width:56px;height:56px;font-size:20px">${esc(initials(st.me.name || st.me.user))}</span><div class="grow"><h2>${esc(st.me.name || st.me.user)}</h2><p>${esc(st.me.user)} · ${r[0]}</p></div></header>
+    <p class="plabel">What your role allows</p><p style="margin-top:0">${r[2]}</p>
+    <ul class="checks">${[['write', 'Register hotels and fill in assessments'], ['finalise', 'Finalise and reopen assessments'], ['remove', 'Delete hotels'], ['admin', 'Manage users, areas, settings and backups']].map(([k, l]) => `<li><span class="${may(k) ? 'ok' : 'x'}">${I(may(k) ? 'check' : 'x')}</span>${l}</li>`).join('')}</ul></section>
+  <section class="card"><header><div class="grow"><h2>Change password</h2><p>${st.me.builtin ? 'This built-in account’s password is set in the Render dashboard (Environment).' : 'Use at least 8 characters. Your other devices will be signed out.'}</p></div></header>
+    ${st.me.builtin ? '' : `<form data-form="my-pw" class="formgrid" style="grid-template-columns:minmax(0,1fr)"><label class="f">Current password<input type="password" id="pw-cur" autocomplete="current-password" required></label><label class="f">New password<input type="password" id="pw-new" autocomplete="new-password" minlength="8" required></label><label class="f">Repeat new password<input type="password" id="pw-rep" autocomplete="new-password" minlength="8" required></label><div><button class="btn pri">${I('key')}Change password</button></div></form>`}
+    <form method="post" action="logout" style="margin-top:18px"><button class="btn">${I('logout')}Sign out</button></form></section></div>`;
 }
 function locMut(fn) { const list = JSON.parse(JSON.stringify(st.settings.locations?.subcities || [])); const r = fn(list); if (r === false) return; saveLocs(list); render(); }
 function cascade(match, patch) { hotelList().filter(match).forEach(h => { const { id, ...doc } = h; save('hotels', id, { ...doc, ...patch(doc), updatedAt: Date.now() }); }); }
@@ -1383,6 +1437,17 @@ document.addEventListener('submit', e => {
   if (k === 'unlock') {
     st.adminKey = val('adm-key');
     st.j('api/admin/check', { method: 'POST' }).then(() => { st.adminOk = true; try { sessionStorage.setItem('hsr-admin', st.adminKey); } catch (x) {} toast('Administration unlocked'); render(); }, () => { st.adminKey = ''; toast('Wrong administrator password'); });
+    return;
+  }
+  if (k === 'user-new') {
+    const b = { name: val('nu-name'), username: val('nu-user').toLowerCase(), role: $('#nu-role').value, password: $('#nu-pw').value };
+    api('api/users', 'POST', b).then(() => { st.userForm = false; st.newPw = { who: b.name || b.username, pw: b.password }; toast(`User ${b.username} created`); loadUsers(); }, x => toast(x.message));
+    return;
+  }
+  if (k === 'my-pw') {
+    const c = $('#pw-cur').value, n = $('#pw-new').value, r = $('#pw-rep').value;
+    if (n !== r) { toast('The new passwords do not match'); return; }
+    api('api/account/password', 'POST', { current: c, next: n }).then(() => { toast('Password changed'); render(); }, x => toast(x.message));
     return;
   }
   if (k === 'add-sub') { const n = val('new-sub'); if (!n) return; if (LOC().some(c => c.name.toLowerCase() === n.toLowerCase())) { toast('That sub-city already exists'); return; }
@@ -1402,7 +1467,7 @@ function newAssessment(hid) {
   const draft = assessOf(hid).find(x => x.status !== 'final');
   if (draft) { st.assessId = draft.id; st.cat = 'mand'; go('assess'); return; }
   const h = st.hotels[hid]; const id = uid('a');
-  save('assessments', id, { hotelId: hid, date: today(), inspector: '', status: 'draft', curStar: Number(h.currentStar || 0), answers: {}, mand: {}, notes: {}, updatedAt: Date.now() });
+  save('assessments', id, { hotelId: hid, date: today(), inspector: st.me ? (st.me.name || st.me.user) : '', status: 'draft', curStar: Number(h.currentStar || 0), answers: {}, mand: {}, notes: {}, updatedAt: Date.now() });
   st.assessId = id; st.cat = 'mand'; go('assess');
 }
 function sample() {
@@ -1426,6 +1491,14 @@ document.addEventListener('click', e => {
   if (d.cat) { visitCat(d.cat); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (d.fv !== undefined && st.view === 'dashboard') { st.f.verdict = st.f.verdict === d.fv ? '' : d.fv; render(); return; }
   if (d.mand) { const a = curAssess(); if (!a) return; a.mand = { ...(a.mand || {}), [d.mand]: d.v === '1' }; saveA(a); const y = scrollY; render(); scrollTo(0, y); return; }
+  if (d.userReset) { const u = (st.users || []).find(x => x.id === d.userReset); const pw = genPw(); api('api/users/' + encodeURIComponent(d.userReset), 'PUT', { password: pw }).then(() => { st.newPw = { who: u?.name || u?.username, pw }; toast('Password reset; their other sessions are signed out'); render(); }, x => toast(x.message)); return; }
+  if (d.userToggle) { const u = (st.users || []).find(x => x.id === d.userToggle); api('api/users/' + encodeURIComponent(d.userToggle), 'PUT', { active: !u.active }).then(() => { toast(u.active ? 'Sign-in disabled' : 'Sign-in enabled'); loadUsers(); }, x => toast(x.message)); return; }
+  if (d.userDel) { if (st.confirmUser !== d.userDel) { st.confirmUser = d.userDel; render(); return; } st.confirmUser = null; api('api/users/' + encodeURIComponent(d.userDel), 'DELETE').then(() => { toast('User deleted'); loadUsers(); }, x => toast(x.message)); return; }
+  if (d.act === 'user-new') { st.userForm = true; render(); $('#nu-name')?.focus(); return; }
+  if (d.act === 'user-cancel') { st.userForm = false; render(); return; }
+  if (d.act === 'gen-pw') { $('#nu-pw').value = genPw(); return; }
+  if (d.act === 'hide-pw') { st.newPw = null; render(); return; }
+  if (d.act === 'copy-pw') { navigator.clipboard.writeText(st.newPw?.pw || '').then(() => toast('Password copied'), () => toast('Copy blocked – select and copy it')); return; }
   if (d.selSub !== undefined) { st.selSub = d.selSub; st.renWor = null; st.confirmSub = null; render(); return; }
   if (d.renWor) { st.renWor = d.renWor; render(); $('#ren-wor')?.focus(); return; }
   if (d.delWor) { locMut(l => { const c = l.find(x => x.name === st.selSub); c.woredas = c.woredas.filter(w => w.id !== d.delWor); }); toast('Woreda deleted'); return; }
@@ -1444,10 +1517,11 @@ document.addEventListener('click', e => {
     if (!st.confirmDel) { st.confirmDel = true; render(); return; }
     const hid = st.editing.id; assessOf(hid).forEach(a => remove('assessments', a.id)); remove('hotels', hid); st.editing = null; st.confirmDel = false; toast('Hotel deleted'); go('hotels');
   }
+  else if (act === 'submit') { const a = curAssess(); if (!a || a.status === 'final') return; a.status = 'submitted'; a.submittedBy = st.me?.user || ''; a.submittedAt = Date.now(); saveA(a); toast('Submitted for review'); render(); }
   else if (act === 'finalise' || act === 'reopen') {
     const a = curAssess(); if (!a) return; const ev = evalA(a);
     if (act === 'finalise' && !ev.complete && !st.confirmFin) { st.confirmFin = true; toast(`${ev.totalItems - ev.answeredItems} criteria / ${ev.reqs.filter(r => r.met === null).length} requirements unrecorded – press Finalise again to confirm`); return; }
-    st.confirmFin = false; a.status = act === 'finalise' ? 'final' : 'draft'; saveA(a);
+    st.confirmFin = false; a.status = act === 'finalise' ? 'final' : 'draft'; if (act === 'finalise') { a.finalisedBy = st.me?.user || ''; a.finalisedAt = Date.now(); } saveA(a);
     if (act === 'finalise') { toast('Assessment finalised'); go('report'); } else render();
   }
   else if (act === 'copy') { const a = curAssess(); if (!a) return; navigator.clipboard.writeText(reportText(a)).then(() => toast('Report copied – paste into a letter or email'), () => toast('Copy was blocked by the browser')); }
@@ -1465,6 +1539,7 @@ document.addEventListener('change', e => {
   }
   if (t.id === 'f-sub' || t.id === 'f-wor' || t.id === 'f-held' || t.id === 'f-verdict') { st.f[t.id.slice(2)] = t.value; if (t.id === 'f-sub') st.f.wor = ''; render(); return; }
   if (t.id === 'h-sub') { const w = $('#h-wor'); w.innerHTML = woredaOpts(t.value, ''); w.disabled = !t.value || !woredasOf(t.value).length; if (!w.disabled) w.focus(); return; }
+  if (t.dataset.userRole) { api('api/users/' + encodeURIComponent(t.dataset.userRole), 'PUT', { role: t.value }).then(() => { toast('Role changed to ' + ROLE_INFO[t.value][0]); loadUsers(); }, x => { toast(x.message); loadUsers(); }); return; }
   if (t.id === 'adm-sub-pick') { st.selSub = t.value; render(); return; }
   if (t.name === 'fv') { st.fv = t.value; render(); return; }
   if (t.dataset.it && a) {

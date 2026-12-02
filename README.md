@@ -26,11 +26,19 @@ of every criterion, regardless of the star the hotel holds today. The system:
    - a Node web service (`hotel-star-reassessment`)
    - a PostgreSQL database (`hotel-star-db`) and sets `DATABASE_URL`.
 2. When the deploy finishes, open the service → **Environment** and note the generated passwords.
-   The app opens on a **sign-in page** with two accounts:
-   - **Inspector** – user `inspector` (`APP_USER`) and `APP_PASSWORD`: register hotels and assess them.
-   - **Administrator** – user `admin` (`ADMIN_USER`) and `ADMIN_PASSWORD`: also manages sub-cities,
-     woredas, settings and restore.
-   If an older service lacks `ADMIN_PASSWORD`, add it there yourself.
+   Sign in as the built-in administrator (user `admin`, `ADMIN_PASSWORD`), open **Administration →
+   Users and roles** and create a personal account for each person:
+
+   | Role | Can do |
+   |---|---|
+   | Administrator | everything: users, sub-cities & woredas, settings, backup & restore |
+   | Supervisor | register hotels, assess, **finalise / reopen** assessments, delete hotels |
+   | Inspector | register and edit hotels, fill in assessments and **submit them for review** |
+   | Viewer | read-only dashboard, register and results |
+
+   Roles are enforced by the server. Disabling a user, resetting their password or changing it
+   ends their sessions. Users change their own password under **My account**.
+   Keep the built-in `admin` (and optional `inspector`, `APP_PASSWORD`) as emergency accounts.
 3. Share the URL and password with the inspection team.
 
 > **Database plan.** The blueprint uses Render's *free* PostgreSQL plan, which expires
