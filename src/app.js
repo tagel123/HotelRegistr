@@ -5,11 +5,40 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const today = () => new Date().toISOString().slice(0, 10);
 const stars = n => n >= 6 ? '★★★★★ Deluxe' : n > 0 ? '★'.repeat(n) : '—';
+const sLab = n => n >= 6 ? '5★D' : n > 0 ? n + '★' : 'Basic';
 const fmt = x => (Math.round(x * 10) / 10).toFixed(1);
 const addMonths = (d, m) => { const x = new Date(d + 'T00:00:00'); x.setMonth(x.getMonth() + m); return x.toISOString().slice(0, 10); };
-const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); };
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2400); };
+const initials = n => String(n || '?').replace(/^sample:\s*/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 
-// ---------- inventory fields registered for each hotel ----------
+// ---------- icons ----------
+const P = {
+  dash: '<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
+  hotel: '<path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/>',
+  clip: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4M9 17h6"/>',
+  award: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 21l5-3 5 3-1.5-7"/>',
+  book: '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/>',
+  play: '<path d="M7 4v16l13-8z"/>', trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', down: '<path d="M12 4v12M6 10l6 6 6-6M4 20h16"/>',
+  up: '<path d="M12 20V8M6 14l6-6 6 6M4 4h16"/>', copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', check: '<path d="M5 12.5 10 17 19 7"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  alert: '<path d="M12 3 2 20h20z"/><path d="M12 9v5M12 17.5v.5"/>', arrowUp: '<path d="M12 19V5M5 12l7-7 7 7"/>', arrowDown: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
+  equal: '<path d="M5 9h14M5 15h14"/>', back: '<path d="M15 6l-6 6 6 6"/>', next: '<path d="M9 6l6 6-6 6"/>', spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', unlock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', save: '<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/>',
+};
+const I = (k, c = 'i') => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
+const VI = { below: 'arrowDown', above: 'arrowUp', same: 'equal' };
+const verdictText = v => v === 'below' ? 'Below current rating' : v === 'above' ? 'Eligible for higher' : 'Rating confirmed';
+const vPill = v => `<span class="pill p-${v}">${I(VI[v])}${verdictText(v)}</span>`;
+const SEAL = n => `<svg class="badge-seal" viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="sg" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe79a"/><stop offset="1" stop-color="#b8901c"/></radialGradient></defs>
+  <g fill="url(#sg)">${Array.from({ length: 24 }, (_, i) => `<circle cx="${(60 + 52 * Math.cos(i * Math.PI / 12)).toFixed(1)}" cy="${(60 + 52 * Math.sin(i * Math.PI / 12)).toFixed(1)}" r="7"/>`).join('')}<circle cx="60" cy="60" r="52"/></g>
+  <circle cx="60" cy="60" r="43" fill="none" stroke="#7a5a08" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <text x="60" y="${n >= 6 ? 62 : 71}" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="${n ? 34 : 22}" fill="#4a3600">${n >= 6 ? '5★' : n ? n + '★' : 'Basic'}</text>
+  ${n >= 6 ? '<text x="60" y="84" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="1" fill="#4a3600">DELUXE</text>' : ''}</svg>`;
+const LOGO = '<svg class="seal" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0f9b6c"/><circle cx="24" cy="24" r="17.5" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-dasharray="2 2.4"/><path d="M24 11.5l3.6 7.6 8.3 1-6.1 5.7 1.6 8.2L24 30l-7.4 4 1.6-8.2-6.1-5.7 8.3-1z" fill="#f4d677"/></svg>';
+
+// ---------- inventory fields ----------
 const INV = [
   ['rooms', 'Guest rooms (total)'], ['suites', 'Suites'], ['singles', 'Single rooms'], ['doubles', 'Double/twin rooms'],
   ['beds', 'Beds'], ['floors', 'Floors (storeys)'], ['lifts', 'Guest lifts'], ['staff', 'Full-time staff'],
@@ -20,9 +49,10 @@ const INV = [
 const FAC = [['pool', 'Swimming pool'], ['gym', 'Gym'], ['spa', 'Spa / sauna / steam'], ['business', 'Business centre'], ['smokingRoom', 'Smoking room'],
   ['roomService', 'Room service'], ['dryClean', 'Dry cleaning'], ['airportShuttle', 'Airport shuttle'], ['cctv', 'CCTV'], ['generator', 'Standby generator']];
 
-// ---------- data store: shared db, local fallback ----------
-const st = { hotels: {}, assess: {}, db: null, canWrite: true, ready: false, view: 'dashboard', hotelId: null, assessId: null, cat: 'mand', editing: null, q: '', fv: '' };
+// ---------- data store ----------
+const st = { hotels: {}, assess: {}, db: null, canWrite: true, ready: false, view: 'dashboard', assessId: null, cat: 'mand', editing: null, q: '', fv: '', f: { sub: '', held: '', verdict: '' }, city: '' };
 const queues = {};
+const setConn = (t, k) => { $('#conn').textContent = t; $('#dot').className = 'dot ' + (k || ''); };
 function persistLocal() { try { localStorage.setItem('hsr-data', JSON.stringify({ hotels: st.hotels, assess: st.assess })); } catch (e) {} }
 async function save(col, id, obj) {
   const key = col + '/' + id;
@@ -43,8 +73,8 @@ async function remove(col, id) {
 }
 const pending = {};
 function saveSoon(col, id, obj) { clearTimeout(pending[id]); pending[id] = setTimeout(() => save(col, id, obj), 700); }
+const isTyping = () => { const a = document.activeElement; return a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && /text|number|date|email|search/.test(a.type))); };
 
-// REST backend (self-hosted server, e.g. Render): same document model over /api
 async function initApi() {
   const j = async (url, opt) => { const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opt }); if (!r.ok) throw new Error(r.status); return r.status === 204 ? null : r.json(); };
   let rev = -1;
@@ -52,9 +82,9 @@ async function initApi() {
     try {
       const x = await j('api/rev'); if (x.rev === rev) return;
       const d = await j('api/state'); rev = d.rev; st.hotels = d.hotels; st.assess = d.assessments;
-      if (d.city) document.querySelector('.top small').textContent = d.city + ' · inspection against ES 3808-1:2014 · Hotels – Rating Requirements and Classification';
-      $('#conn').textContent = 'Server database · live'; st.ready = true; if (!isTyping()) render();
-    } catch (e) { $('#conn').textContent = 'Server not reachable – retrying'; st.ready = true; render(); }
+      if (d.city) { st.city = d.city; $('#city').textContent = d.city + ' · ES 3808-1:2014'; }
+      setConn('Server database · live', 'ok'); st.ready = true; if (!isTyping()) render();
+    } catch (e) { setConn('Server not reachable – retrying', 'err'); st.ready = true; render(); }
   };
   st.db = { collection: col => ({ doc: id => ({
     set: obj => j(`api/${col}/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(obj) }),
@@ -67,22 +97,20 @@ async function initStore() {
   try { db = await window.claude?.use?.('db'); } catch (e) { db = null; }
   if (!db) {
     try { const d = JSON.parse(localStorage.getItem('hsr-data') || '{}'); st.hotels = d.hotels || {}; st.assess = d.assess || {}; } catch (e) {}
-    $('#conn').textContent = 'Offline copy – shared database not available in this view';
-    st.ready = true; render(); return;
+    setConn('Offline copy in this browser', ''); st.ready = true; render(); return;
   }
   st.db = db;
   try { const u = await window.claude.use('user'); const w = u ? await u.can('data.write') : null; if (w === false) st.canWrite = false; } catch (e) {}
   let got = 0;
-  const timer = setTimeout(() => { $('#conn').textContent = 'Shared database not reachable yet – data may be out of date'; st.ready = true; render(); }, 10000);
+  const timer = setTimeout(() => { setConn('Database not reachable yet', 'err'); st.ready = true; render(); }, 10000);
   const sub = (col, target) => db.collection(col).onSnapshot(snap => {
     const o = {}; snap.docs.forEach(d => { if (d.exists) o[d.id] = d.data(); });
     st[target] = o;
-    if (!snap.metadata.fromCache && ++got >= 2) { clearTimeout(timer); $('#conn').textContent = st.canWrite ? 'Shared database · live' : 'Shared database · view only'; }
+    if (!snap.metadata.fromCache && ++got >= 2) { clearTimeout(timer); setConn(st.canWrite ? 'Shared database · live' : 'Shared database · view only', 'ok'); }
     st.ready = true; if (!isTyping()) render();
-  }, e => { clearTimeout(timer); $('#conn').textContent = 'Database error: ' + (e.code || 'unavailable'); st.ready = true; render(); });
+  }, e => { clearTimeout(timer); setConn('Database error: ' + (e.code || 'unavailable'), 'err'); st.ready = true; render(); });
   sub('hotels', 'hotels'); sub('assessments', 'assess');
 }
-const isTyping = () => { const a = document.activeElement; return a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && /text|number|date|email|search/.test(a.type))); };
 
 // ---------- helpers ----------
 const hotelList = () => Object.entries(st.hotels).map(([id, h]) => ({ id, ...h })).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
@@ -90,142 +118,279 @@ const assessOf = hid => Object.entries(st.assess).map(([id, a]) => ({ id, ...a }
 const latestFinal = hid => assessOf(hid).find(a => a.status === 'final');
 const hotelFor = a => { const h = st.hotels[a.hotelId] || {}; return { ...h, currentStar: a.curStar ?? h.currentStar }; };
 const evalA = a => E.evaluate(S, hotelFor(a), a);
-const verdictText = v => v === 'below' ? 'Below current rating' : v === 'above' ? 'Eligible for higher rating' : 'Rating confirmed';
 const ro = () => !st.canWrite;
+const dis = () => ro() ? 'disabled' : '';
+const rows = () => hotelList().map(h => { const a = latestFinal(h.id); return { h, a, ev: a ? evalA(a) : null, any: assessOf(h.id)[0] }; });
+const verdictOf = r => r.ev ? r.ev.verdict : 'none';
 
-// ---------- routing ----------
-const VIEWS = ['dashboard', 'hotels', 'hotel', 'assess', 'report', 'standard'];
-function go(v) { if (location.hash !== '#' + v) location.hash = v; else { st.view = v; render(); } }
-window.addEventListener('hashchange', () => { const v = location.hash.slice(1); st.view = VIEWS.includes(v) ? v : 'dashboard'; render(); });
-
-function render() {
-  const v = st.view;
-  document.querySelectorAll('#nav a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + (v === 'hotel' ? 'hotels' : v) ? 'page' : 'false'));
-  if (!st.ready) return;
-  const app = $('#app');
-  app.innerHTML = v === 'hotels' ? vHotels() : v === 'hotel' ? vHotel() : v === 'assess' ? vAssess() : v === 'report' ? vReport() : v === 'standard' ? vStandard() : vDash();
-  if (v === 'report' || v === 'dashboard') app.querySelectorAll('[data-w]').forEach(el => el.style.width = el.dataset.w + '%');
+// ---------- tooltip layer (all text set with textContent) ----------
+const TIPS = new Map(); let tipN = 0;
+const tipKey = (title, lines) => { const k = 't' + (tipN++); TIPS.set(k, { title, lines }); return k; };
+function showTip(el, x, y) {
+  const d = TIPS.get(el.dataset.t); if (!d) return;
+  const t = $('#tip'); t.replaceChildren();
+  const h = document.createElement('div'); h.className = 't'; h.textContent = d.title; t.append(h);
+  for (const [lab, val, col] of d.lines) {
+    const r = document.createElement('div'); r.className = 'l';
+    const a = document.createElement('span'); if (col) { const k = document.createElement('i'); k.className = 'k'; k.style.background = col; a.append(k); }
+    a.append(document.createTextNode(lab)); const b = document.createElement('b'); b.textContent = val; r.append(a, b); t.append(r);
+  }
+  t.classList.add('on');
+  const w = t.offsetWidth, hh = t.offsetHeight;
+  if (x == null) { const rc = el.getBoundingClientRect(); x = rc.left + rc.width / 2; y = rc.top; }
+  t.style.left = Math.min(innerWidth - w - 8, Math.max(8, x + 14)) + 'px';
+  t.style.top = (y - hh - 12 < 8 ? y + 18 : y - hh - 12) + 'px';
 }
+const hideTip = () => $('#tip').classList.remove('on');
+document.addEventListener('pointermove', e => { const m = e.target.closest?.('[data-t]'); if (m) showTip(m, e.clientX, e.clientY); else hideTip(); });
+document.addEventListener('focusin', e => { const m = e.target.closest?.('[data-t]'); if (m) showTip(m); });
+document.addEventListener('focusout', hideTip);
+window.addEventListener('scroll', hideTip, { passive: true });
+
+// ---------- routing & shell ----------
+const MENU = [['dashboard', 'Dashboard', 'dash'], ['hotels', 'Hotel register', 'hotel'], ['assess', 'Assessment', 'clip'], ['report', 'Result', 'award'], ['standard', 'Standard', 'book']];
+const TITLES = { dashboard: ['Overview', 'City dashboard'], hotels: ['Registry', 'Hotel register'], hotel: ['Registry', 'Hotel profile'], assess: ['Inspection', 'Assessment'], report: ['Inspection', 'Result & recommendation'], standard: ['Reference', 'ES 3808-1:2014'] };
+const VIEWS = Object.keys(TITLES);
+const closeDrawer = () => $('#shell').classList.remove('drawer');
+function go(v) { closeDrawer(); if (location.hash !== '#' + v) location.hash = v; else { st.view = v; render(); } }
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); st.view = VIEWS.includes(v) ? v : 'dashboard'; closeDrawer(); render(); window.scrollTo({ top: 0 }); });
+$('#hamb').onclick = () => $('#shell').classList.add('drawer');
+$('#scrim').onclick = closeDrawer;
+$('#collapse').onclick = () => { const r = $('#shell').classList.toggle('rail'); try { localStorage.setItem('hsr-rail', r ? '1' : ''); } catch (e) {} setTimeout(drawAll, 280); };
+try { if (localStorage.getItem('hsr-rail')) $('#shell').classList.add('rail'); } catch (e) {}
+
+let obs = null;
+function render() {
+  const v = st.view, cur = v === 'hotel' ? 'hotels' : v;
+  const below = st.ready ? rows().filter(r => r.ev && r.ev.verdict === 'below').length : 0;
+  $('#menu').innerHTML = MENU.map(([k, l, ic]) => `<a href="#${k}" data-label="${l}" aria-current="${k === cur ? 'page' : 'false'}">${I(ic)}<span>${l}</span>${k === 'dashboard' && below ? `<em class="badge" title="Hotels below their rating">${below}</em>` : ''}</a>`).join('');
+  const [cr, ti] = TITLES[v]; $('#crumb').textContent = (st.city ? st.city + ' · ' : '') + cr; $('#title').textContent = ti;
+  if (!st.ready) return;
+  TIPS.clear(); tipN = 0; hideTip();
+  const app = $('#app');
+  const html = v === 'hotels' ? vHotels() : v === 'hotel' ? vHotel() : v === 'assess' ? vAssess() : v === 'report' ? vReport() : v === 'standard' ? vStandard() : vDash();
+  $('#tact').innerHTML = topActions(v);
+  app.innerHTML = `<div class="view">${html}</div>`;
+  drawAll();
+  requestAnimationFrame(() => requestAnimationFrame(() => app.querySelectorAll('[data-w]').forEach(el => el.style.width = el.dataset.w + '%')));
+  if (obs) obs.disconnect();
+  obs = new ResizeObserver(() => { clearTimeout(obs.h); obs.h = setTimeout(drawAll, 80); });
+  app.querySelectorAll('.fig').forEach(f => obs.observe(f));
+}
+function topActions(v) {
+  const a = curAssess();
+  if (v === 'dashboard' || v === 'hotels') return `<button class="ib" data-act="new-hotel" data-tip="Register hotel" aria-label="Register hotel" ${dis()}>${I('plus')}</button>`;
+  if (v === 'report' && a) return `<button class="ib" data-open-assess="${esc(a.id)}" data-tip="Open assessment" aria-label="Open assessment">${I('clip')}</button><button class="ib" data-act="copy" data-tip="Copy report text" aria-label="Copy report text">${I('copy')}</button>`;
+  if (v === 'assess' && a) return `<button class="ib" data-open-report="${esc(a.id)}" data-tip="View result" aria-label="View result">${I('award')}</button>`;
+  if (v === 'standard' && window.HSR_BACKEND === 'api') return `<a class="ib" href="api/export" download data-tip="Download backup" aria-label="Download backup">${I('down')}</a>`;
+  return '';
+}
+
+// ---------- charts (hand-built SVG, drawn at real pixel size) ----------
+const CH = {};
+function drawAll() { document.querySelectorAll('.fig[data-chart]').forEach(f => { const fn = CH[f.dataset.chart]; if (fn && f.clientWidth) fn(f); }); }
+const svg = (W, H, body, cls = '') => `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="${cls}" role="img">${body}</svg>`;
+const DSTARS = [0, 1, 2, 3, 4, 5, 6];
+const VCOL = { below: 'var(--bad)', same: 'var(--neu)', above: 'var(--good)', none: 'var(--na)' };
+const VLAB = { below: 'Below rating', same: 'Confirmed', above: 'Eligible for higher', none: 'Not assessed' };
+function dashData() {
+  const f = st.f;
+  const all = rows().filter(r => (!f.sub || (r.h.subcity || '') === f.sub) && (f.held === '' || Number(r.h.currentStar || 0) === Number(f.held)));
+  const scoped = all.filter(r => !f.verdict || verdictOf(r) === f.verdict);
+  return { all, scoped, done: scoped.filter(r => r.ev) };
+}
+CH.bars = fig => {
+  const { done } = dashData(); const W = fig.clientWidth, H = fig.clientHeight, m = { l: 30, r: 6, t: 20, b: 28 };
+  if (!done.length) { fig.innerHTML = '<p class="note" style="position:absolute;top:42%;width:100%;text-align:center">No final assessments in this selection</p>'; return; }
+  const held = DSTARS.map(s => done.filter(r => r.ev.current === s).length), asd = DSTARS.map(s => done.filter(r => r.ev.achieved === s).length);
+  const nice = Math.max(2, Math.ceil(Math.max(...held, ...asd) / 2) * 2);
+  const bw = (W - m.l - m.r) / DSTARS.length, inner = Math.max(6, Math.min(26, (bw - 12) / 2)), y = v => H - m.b - (H - m.t - m.b) * v / nice;
+  let g = '';
+  for (let k = 0; k <= 4; k++) { const v = nice * k / 4; if (v % 1) continue; const yy = y(v); g += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}" stroke="var(--grid)"/><text x="${m.l - 8}" y="${yy + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${v}</text>`; }
+  const bar = (x, v, col, lab, s) => { if (!v) return ''; const yy = y(v), h = H - m.b - yy, r = Math.min(4, h, inner / 2); const k = tipKey(`${s ? sLab(s) : 'Basic / not rated'} · ${lab}`, [['Hotels', String(v), col]]);
+    return `<path class="mark" tabindex="0" data-t="${k}" d="M${x},${H - m.b}V${yy + r}q0,-${r} ${r},-${r}h${inner - 2 * r}q${r},0 ${r},${r}V${H - m.b}z" fill="${col}"/><text x="${x + inner / 2}" y="${yy - 6}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">${v}</text>`; };
+  DSTARS.forEach((s, i) => { const cx = m.l + bw * i + bw / 2; g += bar(cx - inner - 1, held[i], 'var(--held)', 'Star held', s) + bar(cx + 1, asd[i], 'var(--as)', 'Star assessed', s) + `<text x="${cx}" y="${H - 9}" text-anchor="middle" font-size="12" fill="var(--mut)">${sLab(s)}</text>`; });
+  g += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="var(--axis)"/>`;
+  fig.innerHTML = svg(W, H, g);
+};
+CH.donut = fig => {
+  const { all } = dashData(); const W = fig.clientWidth, H = fig.clientHeight, R = Math.min(W, H) / 2 - 6, r0 = R * .64, cx = W / 2, cy = H / 2;
+  const keys = ['below', 'same', 'above', 'none'], vals = keys.map(k => all.filter(r => verdictOf(r) === k).length), tot = vals.reduce((a, b) => a + b, 0);
+  const pt = (rad, a) => `${(cx + rad * Math.cos(a)).toFixed(2)},${(cy + rad * Math.sin(a)).toFixed(2)}`;
+  let a0 = -Math.PI / 2, g = '';
+  keys.forEach((k, i) => {
+    const v = vals[i]; if (!v) return; const span = 2 * Math.PI * v / tot, gap = tot > v ? .02 : 0, a1 = a0 + span;
+    const key = tipKey(VLAB[k], [['Hotels', `${v} (${Math.round(100 * v / tot)}%)`, VCOL[k]], ['Click', 'filter dashboard']]);
+    let d;
+    if (tot === v) d = `M${cx - R},${cy}a${R},${R} 0 1,0 ${2 * R},0a${R},${R} 0 1,0 ${-2 * R},0zM${cx - r0},${cy}a${r0},${r0} 0 1,1 ${2 * r0},0a${r0},${r0} 0 1,1 ${-2 * r0},0z`;
+    else { const s = a0 + gap, e = a1 - gap, big = e - s > Math.PI ? 1 : 0; d = `M${pt(R, s)}A${R},${R} 0 ${big} 1 ${pt(R, e)}L${pt(r0, e)}A${r0},${r0} 0 ${big} 0 ${pt(r0, s)}z`; }
+    g += `<path class="mark ${st.f.verdict === k ? 'hot' : ''}" tabindex="0" role="button" aria-label="Filter: ${VLAB[k]}" data-t="${key}" data-fv="${k}" d="${d}" fill="${VCOL[k]}" fill-rule="evenodd"/>`; a0 = a1;
+  });
+  g += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="32" fill="var(--ink)">${tot}</text><text x="${cx}" y="${cy + 24}" text-anchor="middle" font-size="12" fill="var(--mut)">hotels</text>`;
+  fig.innerHTML = svg(W, H, g, st.f.verdict ? 'dim' : '');
+};
+CH.scatter = fig => {
+  const { done } = dashData(); const W = fig.clientWidth, H = fig.clientHeight, m = { l: 48, r: 14, t: 12, b: 42 };
+  const lo = 20, x = v => m.l + (W - m.l - m.r) * (Math.max(lo, Math.min(100, v)) - lo) / (100 - lo), y = v => H - m.b - (H - m.t - m.b) * (Math.max(lo, Math.min(100, v)) - lo) / (100 - lo);
+  let g = '';
+  [[30, .05], [50, .08], [60, .11], [70, .15], [80, .2], [90, .26]].forEach(([t, o]) => { g += `<rect x="${x(t)}" y="${y(100)}" width="${x(100) - x(t)}" height="${y(t) - y(100)}" fill="var(--as)" fill-opacity="${o}"/>`; });
+  S.thresholds.slice().reverse().forEach(t => { g += `<text x="${x(t.min) + 5}" y="${y(t.min) - 6}" font-size="10.5" font-weight="700" fill="var(--em-ink)">${t.star >= 6 ? '5★D' : t.star + '★'}</text>`; });
+  for (let v = 20; v <= 100; v += 20) g += `<text x="${x(v)}" y="${H - m.b + 16}" text-anchor="middle" font-size="11" fill="var(--mut)">${v}%</text><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${v}%</text>`;
+  g += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="var(--axis)"/><line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H - m.b}" stroke="var(--axis)"/>
+    <text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--mut)">Section 1 · standard criteria</text>
+    <text transform="translate(13 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--mut)">Section 2 · category-specific</text>`;
+  done.forEach(r => { const px = x(r.ev.sec.S1.pct), py = y(r.ev.sec.S2.pct), k = tipKey(r.h.name || 'Hotel', [['Section 1', fmt(r.ev.sec.S1.pct) + '%'], ['Section 2', fmt(r.ev.sec.S2.pct) + '%'], ['Held → assessed', `${sLab(r.ev.current)} → ${sLab(r.ev.achieved)}`, VCOL[r.ev.verdict]]]);
+    g += `<g class="mark" tabindex="0" role="button" aria-label="Open result" data-t="${k}" data-open-report="${esc(r.a.id)}"><circle cx="${px}" cy="${py}" r="14" fill="transparent"/><circle cx="${px}" cy="${py}" r="7" fill="${VCOL[r.ev.verdict]}" stroke="var(--surf)" stroke-width="2"/></g>`; });
+  fig.innerHTML = svg(W, H, g);
+};
+CH.heat = fig => {
+  const { done } = dashData(); const list = done.slice().sort((a, b) => a.ev.total.pct - b.ev.total.pct).slice(0, st.heatAll ? 999 : 12);
+  if (!list.length) { fig.style.height = '60px'; fig.innerHTML = '<p class="note">No final assessments in this selection.</p>'; return; }
+  const W = fig.clientWidth, narrow = W < 620, lw = narrow ? 96 : 180, ch = 30, top = narrow ? 26 : 70, H = top + list.length * (ch + 2) + 2;
+  fig.style.height = H + 'px';
+  const cw = (W - lw - (narrow ? 0 : 56)) / S.categories.length; let g = '';
+  S.categories.forEach((c, i) => { const xx = lw + cw * i + cw / 2; g += narrow ? `<text x="${xx}" y="${top - 9}" text-anchor="middle" font-size="11" fill="var(--mut)">${c.no}</text>`
+    : `<text transform="translate(${xx - 2} ${top - 8}) rotate(-40)" font-size="11" fill="var(--mut)">${esc(c.name.length > 17 ? c.name.slice(0, 16) + '…' : c.name)}</text>`; });
+  list.forEach((r, j) => {
+    const yy = top + j * (ch + 2), nm = r.h.name || 'Hotel', cut = narrow ? 12 : 24;
+    g += `<text x="0" y="${yy + ch / 2 + 4}" font-size="12.5" font-weight="600" fill="var(--ink)">${esc(nm.length > cut ? nm.slice(0, cut - 1) + '…' : nm)}</text>`;
+    r.ev.cats.forEach((c, i) => { const p = c.max ? c.pct / 100 : 0, k = tipKey(nm, [[c.cat.no + '. ' + c.cat.name, c.max ? Math.round(c.pct) + '%' : 'n/a', 'var(--as)'], ['Points', `${c.score} / ${c.max}`]]);
+      g += `<g class="mark" tabindex="0" data-t="${k}" data-open-report="${esc(r.a.id)}"><rect x="${(lw + cw * i + 1).toFixed(1)}" y="${yy}" width="${(cw - 2).toFixed(1)}" height="${ch}" rx="4" fill="var(--as)" fill-opacity="${(0.08 + 0.92 * p).toFixed(2)}"/>${cw > 30 ? `<text x="${lw + cw * i + cw / 2}" y="${yy + ch / 2 + 4}" text-anchor="middle" font-size="11" font-weight="600" fill="${p > .55 ? '#fff' : 'var(--ink)'}">${Math.round(p * 100)}</text>` : ''}</g>`; });
+  });
+  fig.innerHTML = svg(W, H, g);
+};
+CH.radar = fig => {
+  const a = curAssess(); if (!a) return; const ev = evalA(a);
+  const W = fig.clientWidth, H = fig.clientHeight, cx = W / 2, cy = H / 2, small = W < 460, R = Math.min(W / 2 - (small ? 24 : 96), H / 2 - 24), n = ev.cats.length;
+  const ang = i => -Math.PI / 2 + 2 * Math.PI * i / n, P2 = (i, v) => [(cx + R * v * Math.cos(ang(i))).toFixed(1), (cy + R * v * Math.sin(ang(i))).toFixed(1)];
+  let g = '';
+  [.2, .4, .6, .8, 1].forEach(v => g += `<polygon points="${ev.cats.map((_, i) => P2(i, v).join(',')).join(' ')}" fill="none" stroke="var(--grid)"/>`);
+  ev.cats.forEach((c, i) => { const [x2, y2] = P2(i, 1), [lx, ly] = P2(i, 1.1).map(Number); g += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="var(--grid)"/><text x="${lx}" y="${ly + 4}" text-anchor="${Math.abs(lx - cx) < 8 ? 'middle' : lx > cx ? 'start' : 'end'}" font-size="11" fill="var(--mut)">${small ? c.cat.no : esc(c.cat.name.length > 18 ? c.cat.name.slice(0, 17) + '…' : c.cat.name)}</text>`; });
+  const tgt = S.thresholds.find(t => t.star === Math.max(1, ev.verdict === 'below' ? ev.current : Math.min(6, ev.achieved + 1)));
+  if (tgt) g += `<polygon points="${ev.cats.map((_, i) => P2(i, tgt.min / 100).join(',')).join(' ')}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  g += `<polygon points="${ev.cats.map((c, i) => P2(i, c.pct / 100).join(',')).join(' ')}" fill="var(--as)" fill-opacity=".2" stroke="var(--as)" stroke-width="2" stroke-linejoin="round"/>`;
+  ev.cats.forEach((c, i) => { const [px, py] = P2(i, c.pct / 100), k = tipKey(c.cat.no + '. ' + c.cat.name, [['Score', `${c.score} / ${c.max}`], ['Share of maximum', Math.round(c.pct) + '%', 'var(--as)']]);
+    g += `<g class="mark" tabindex="0" data-t="${k}"><circle cx="${px}" cy="${py}" r="13" fill="transparent"/><circle cx="${px}" cy="${py}" r="5" fill="var(--as)" stroke="var(--surf)" stroke-width="2"/></g>`; });
+  fig.innerHTML = svg(W, H, g);
+  const tl = fig.parentElement.querySelector('[data-tl]'); if (tl && tgt) tl.textContent = `${tgt.label} threshold (${tgt.min}%)`;
+};
 
 // ---------- dashboard ----------
 function vDash() {
   const hs = hotelList();
   if (!hs.length) return emptyState();
-  const rows = hs.map(h => { const a = latestFinal(h.id); return { h, a, ev: a ? evalA(a) : null }; });
-  const done = rows.filter(r => r.ev);
-  const below = done.filter(r => r.ev.verdict === 'below'), above = done.filter(r => r.ev.verdict === 'above');
-  const remedy = done.filter(r => r.ev.remedy);
-  const drafts = hs.filter(h => !latestFinal(h.id) && assessOf(h.id).length).length;
-  // matrix current x achieved
-  const lv = [0, 1, 2, 3, 4, 5, 6];
-  const mx = lv.map(c => lv.map(x => done.filter(r => r.ev.current === c && r.ev.achieved === x).length));
-  const usedC = lv.filter(c => mx[c].some(n => n)), usedX = lv.filter(x => lv.some(c => mx[c][x]));
-  // weakest categories
+  const { all, scoped, done } = dashData(), f = st.f;
+  const below = done.filter(r => r.ev.verdict === 'below'), above = done.filter(r => r.ev.verdict === 'above'), remedy = done.filter(r => r.ev.remedy);
+  const avg = done.length ? done.reduce((s, r) => s + r.ev.total.pct, 0) / done.length : 0;
+  const subs = [...new Set(hs.map(h => h.subcity).filter(Boolean))].sort();
+  const kpi = (ic, cls, val, lab, fv, tip) => `<button class="kpi" ${fv ? `data-fv="${fv}" aria-pressed="${f.verdict === fv}"` : 'aria-pressed="false"'} title="${tip}"><span class="ic ${cls}">${I(ic)}</span><b>${val}</b><span>${lab}</span></button>`;
   const catAvg = S.categories.map(c => { const v = done.map(r => r.ev.cats.find(x => x.cat.id === c.id)).filter(x => x && x.max); return { c, pct: v.length ? v.reduce((s, x) => s + x.pct, 0) / v.length : null }; }).filter(x => x.pct !== null).sort((a, b) => a.pct - b.pct);
-  const failReq = {}; done.forEach(r => r.ev.reqs.filter(q => q.met === false && q.stars.includes(Math.max(1, r.ev.current))).forEach(q => failReq[q.text] = (failReq[q.text] || 0) + 1));
-  const topReq = Object.entries(failReq).sort((a, b) => b[1] - a[1]).slice(0, 6);
-  const line = r => `<tr><td><a href="#report" data-open-report="${esc(r.a.id)}">${esc(r.h.name)}</a></td><td>${esc(r.h.subcity || '')}</td><td class="n"><span class="stars">${stars(r.ev.current)}</span></td><td class="n"><span class="stars">${stars(r.ev.achieved)}</span></td><td class="n">${fmt(r.ev.sec.S1.pct)}% / ${fmt(r.ev.sec.S2.pct)}%</td><td>${r.ev.remedy ? 'Fix by ' + esc(addMonths(r.a.date, S.remedyMonths)) : ''}</td></tr>`;
-  const tbl = (list, empty) => list.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Hotel</th><th>Sub-city</th><th class="n">Current</th><th class="n">Assessed</th><th class="n">Sec 1 / Sec 2</th><th>Remedy</th></tr></thead><tbody>${list.map(line).join('')}</tbody></table></div>` : `<p class="note">${empty}</p>`;
-  return `<div class="kpis">
-    <div class="kpi"><b>${hs.length}</b><span>Hotels registered</span></div>
-    <div class="kpi"><b>${done.length}</b><span>With a final assessment</span></div>
-    <div class="kpi pk"><b>${below.length}</b><span>Below their current star</span></div>
-    <div class="kpi em"><b>${above.length}</b><span>Eligible to apply for a higher star</span></div>
-    <div class="kpi"><b>${remedy.length}</b><span>Under the 3-month remedy rule</span></div>
-    <div class="kpi"><b>${hs.length - done.length}</b><span>Not yet assessed${drafts ? ` (${drafts} in progress)` : ''}</span></div></div>
-  <div class="two"><section class="panel"><h2>Current vs assessed star</h2><p class="note">Rows: star held today. Columns: star the assessment supports. Pink cells lose a star; green cells qualify for more.</p>
-    ${done.length ? `<div class="scroll"><table class="mx"><thead><tr><th>Held ↓ / Assessed →</th>${usedX.map(x => `<th>${x >= 6 ? '5★D' : x ? x + '★' : 'Basic'}</th>`).join('')}</tr></thead><tbody>${usedC.map(c => `<tr><th>${c >= 6 ? '5★D' : c ? c + '★' : 'None'}</th>${usedX.map(x => { const n = mx[c][x]; return `<td class="${!n ? '' : x < c ? 'hl' : x > c ? 'up' : 'eq'}">${n || ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="note">No final assessments yet.</p>'}</section>
-  <section class="panel"><h2>Weakest areas across the city</h2><p class="note">Average score by category in the latest final assessments.</p>
-    <div class="hbars">${catAvg.map(x => `<div class="r"><span>${esc(x.c.name)}</span><div class="t2"><i data-w="${x.pct.toFixed(1)}"></i></div><b class="n">${Math.round(x.pct)}%</b></div>`).join('') || '<p class="note">No data yet.</p>'}</div>
-    ${topReq.length ? `<h3 style="margin-top:16px">Most-missed compulsory requirements</h3><ul>${topReq.map(([t, n]) => `<li>${esc(t)} – <b>${n}</b></li>`).join('')}</ul>` : ''}</section></div>
-  <section style="margin-top:24px"><h2>Below current rating</h2>${tbl(below, 'No hotel is below its rating.')}</section>
-  <section style="margin-top:24px"><h2>Recommended to apply for a higher star</h2>${tbl(above, 'No hotel currently qualifies for a higher star.')}</section>`;
+  const failReq = {}; done.forEach(r => r.ev.reqs.filter(q => q.met === false).forEach(q => failReq[q.text] = (failReq[q.text] || 0) + 1));
+  const topReq = Object.entries(failReq).sort((a, b) => b[1] - a[1]).slice(0, 5), mReq = Math.max(1, ...topReq.map(x => x[1]));
+  return `<div class="filters"><label class="f">Sub-city / kebele<select id="f-sub"><option value="">All areas</option>${subs.map(s => `<option ${f.sub === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+  <label class="f">Star held<select id="f-held"><option value="">All ratings</option>${DSTARS.map(s => `<option value="${s}" ${f.held !== '' && Number(f.held) === s ? 'selected' : ''}>${s ? sLab(s) : 'Not rated'}</option>`).join('')}</select></label>
+  <label class="f">Result<select id="f-verdict"><option value="">All results</option>${['below', 'same', 'above', 'none'].map(k => `<option value="${k}" ${f.verdict === k ? 'selected' : ''}>${VLAB[k]}</option>`).join('')}</select></label>
+  ${f.sub || f.held !== '' || f.verdict ? `<button class="btn" data-act="clear-f">${I('x')}Clear filters</button>` : ''}<span class="grow"></span><span class="note">${scoped.length} of ${hs.length} hotels in view</span></div>
+  <div class="kpis">${kpi('hotel', 'h', all.length, 'Hotels in selection', '', 'All registered hotels in the current filter')}${kpi('clip', '', done.length, `Assessed · avg ${Math.round(avg)}%`, '', 'Hotels with a final assessment')}${kpi('arrowDown', 'b', below.length, 'Below current star', 'below', 'Click to show only these')}
+  ${kpi('arrowUp', '', above.length, 'Eligible for higher star', 'above', 'Click to show only these')}${kpi('clock', 'g', remedy.length, 'In 3-month remedy', '', 'Hotels with an unacceptable criterion')}${kpi('alert', 'g', all.filter(r => !r.ev).length, 'Not yet assessed', 'none', 'Click to show only these')}</div>
+  <div class="grid2"><section class="card"><header><div class="grow"><h2>Star held vs star assessed</h2><p>Hotels per rating today and per rating the assessments support.</p></div></header>
+    <div class="fig" data-chart="bars" style="height:290px"></div><div class="legend"><span><i style="background:var(--held)"></i>Star held</span><span><i style="background:var(--as)"></i>Star assessed</span></div></section>
+  <section class="card"><header><div class="grow"><h2>Result mix</h2><p>Click a segment to filter the whole dashboard.</p></div></header>
+    <div class="fig" data-chart="donut" style="height:230px"></div><div class="legend" style="justify-content:center">${['below', 'same', 'above', 'none'].map(k => `<span><i style="background:${VCOL[k]}"></i>${VLAB[k]}</span>`).join('')}</div></section></div>
+  <div class="grid2"><section class="card"><header><div class="grow"><h2>Where each hotel stands</h2><p>Each dot is a hotel. Deeper green = higher star supported by both sections. Click a dot to open its result.</p></div></header>
+    <div class="fig" data-chart="scatter" style="height:380px"></div><div class="legend">${['below', 'same', 'above'].map(k => `<span><i style="background:${VCOL[k]};border-radius:50%"></i>${VLAB[k]}</span>`).join('')}</div></section>
+  <section class="card"><header><div class="grow"><h2>Weakest areas</h2><p>Average category score across assessed hotels.</p></div></header>
+    ${catAvg.map(x => { const k = tipKey(x.c.name, [['Average score', Math.round(x.pct) + '%', 'var(--as)'], ['Hotels', String(done.length)]]); return `<div class="mark" tabindex="0" data-t="${k}" style="display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 10px;margin:9px 0;font-size:14px"><span>${esc(x.c.name)}</span><b style="text-align:right">${Math.round(x.pct)}%</b><div class="mini" style="grid-column:1/-1;margin:0"><i data-w="${x.pct.toFixed(1)}" style="width:0"></i></div></div>`; }).join('') || '<p class="note">No data yet.</p>'}
+    ${topReq.length ? `<h3 style="margin-top:18px">Most-missed compulsory requirements</h3>${topReq.map(([t, n]) => `<div style="margin:8px 0;font-size:13.5px"><div class="row" style="flex-wrap:nowrap"><span class="grow">${esc(t)}</span><b>${n}</b></div><div class="mini"><i data-w="${(100 * n / mReq).toFixed(0)}" style="width:0;background:var(--bad)"></i></div></div>`).join('')}` : ''}</section></div>
+  <section class="card" style="margin-top:18px"><header><div class="grow"><h2>Score heatmap</h2><p>Category scores per assessed hotel, weakest first. Hover a cell for figures; click to open the result.</p></div>${done.length > 12 ? `<button class="btn sm" data-act="heat-all">${st.heatAll ? 'Show 12 weakest' : `Show all ${done.length}`}</button>` : ''}</header>
+    <div class="fig" data-chart="heat"></div><p class="note" style="margin-top:8px">Columns: ${S.categories.map(c => `${c.no} ${esc(c.name)}`).join(' · ')}</p></section>
+  <section class="card tcard" style="margin-top:18px"><header><h2>Hotels in view</h2></header>${hotelTable(scoped)}</section>`;
+}
+function hotelTable(list) {
+  if (!list.length) return '<p class="note" style="padding:0 20px 18px">No hotels match.</p>';
+  return `<div class="scroll"><table class="stk"><thead><tr><th>Hotel</th><th class="oc">Area</th><th class="n oc">Rooms</th><th class="n">Held</th><th class="n">Assessed</th><th class="n">Sec 1 / Sec 2</th><th>Result</th><th class="n">Actions</th></tr></thead><tbody>
+  ${list.map(r => `<tr><td><div class="who"><span class="ava">${esc(initials(r.h.name))}</span><div><b>${esc(r.h.name)}</b><small>Licence ${esc(r.h.licence || '—')}</small></div></div></td>
+  <td class="oc">${esc(r.h.subcity || '')}${r.h.woreda ? ' · ' + esc(r.h.woreda) : ''}</td><td class="n oc">${esc(r.h.rooms || '—')}</td><td class="n"><span class="stars">${stars(Number(r.h.currentStar || 0))}</span></td>
+  <td class="n">${r.ev ? `<span class="stars">${stars(r.ev.achieved)}</span>` : '—'}</td><td class="n">${r.ev ? fmt(r.ev.sec.S1.pct) + '% / ' + fmt(r.ev.sec.S2.pct) + '%' : '—'}</td>
+  <td>${r.ev ? vPill(r.ev.verdict) + (r.ev.remedy ? ` <span class="pill p-draft">${I('clock')}Fix by ${esc(addMonths(r.a.date, S.remedyMonths))}</span>` : '') : r.any ? `<span class="pill p-draft">${I('edit')}Draft</span>` : '<span class="pill p-none">Not assessed</span>'}</td>
+  <td><div class="acts"><button class="ib" data-edit="${esc(r.h.id)}" data-tip="Profile" aria-label="Profile">${I('edit')}</button><button class="ib" data-assess="${esc(r.h.id)}" data-tip="${r.any && r.any.status !== 'final' ? 'Continue draft' : 'New assessment'}" aria-label="Assess" ${dis()}>${I('play')}</button>${r.a ? `<button class="ib" data-open-report="${esc(r.a.id)}" data-tip="Result" aria-label="Result">${I('award')}</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div>`;
 }
 function emptyState() {
-  return `<div class="empty"><h2>No hotels registered yet</h2><p>Register each hotel with what it has, then run a full assessment against ES 3808-1:2014.</p>
-  <div class="bar" style="justify-content:center"><button class="btn pri" data-act="new-hotel" ${ro() ? 'disabled' : ''}>Register a hotel</button><button class="btn" data-act="sample" ${ro() ? 'disabled' : ''}>Add a sample hotel to try it</button></div></div>`;
+  return `<div class="card empty">${LOGO}<h2>No hotels registered yet</h2><p class="note">Register each hotel with what it has, then run a full assessment against ES 3808-1:2014.</p>
+  <div class="row" style="justify-content:center;margin-top:14px"><button class="btn pri" data-act="new-hotel" ${dis()}>${I('plus')}Register a hotel</button><button class="btn" data-act="sample" ${dis()}>${I('spark')}Add a sample hotel</button></div></div>`;
 }
 
 // ---------- hotel register ----------
 function vHotels() {
-  const hs = hotelList();
-  if (!hs.length) return emptyState();
-  const q = st.q.toLowerCase();
-  const rows = hs.map(h => { const a = latestFinal(h.id), ev = a ? evalA(a) : null, any = assessOf(h.id)[0]; return { h, a, ev, any }; })
-    .filter(r => (!q || [r.h.name, r.h.subcity, r.h.licence, r.h.woreda].join(' ').toLowerCase().includes(q)) && (!st.fv || (st.fv === 'none' ? !r.ev : r.ev && r.ev.verdict === st.fv)));
-  return `<div class="bar"><h2 class="grow">Hotel register</h2><button class="btn pri" data-act="new-hotel" ${ro() ? 'disabled' : ''}>Register hotel</button></div>
-  <div class="bar"><input type="search" id="q" placeholder="Search name, sub-city, licence…" value="${esc(st.q)}" aria-label="Search hotels" style="max-width:340px">
-  <select id="fv" aria-label="Filter by result" style="max-width:240px"><option value="">All results</option><option value="below" ${st.fv === 'below' ? 'selected' : ''}>Below current rating</option><option value="same" ${st.fv === 'same' ? 'selected' : ''}>Rating confirmed</option><option value="above" ${st.fv === 'above' ? 'selected' : ''}>Eligible for higher</option><option value="none" ${st.fv === 'none' ? 'selected' : ''}>Not yet assessed</option></select></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Hotel</th><th>Sub-city / woreda</th><th class="n">Rooms</th><th class="n">Current</th><th class="n">Assessed</th><th>Result</th><th>Actions</th></tr></thead><tbody>
-  ${rows.map(r => `<tr><td><b>${esc(r.h.name)}</b><br><span class="note">Licence ${esc(r.h.licence || '—')}</span></td><td>${esc(r.h.subcity || '')} ${r.h.woreda ? '· W' + esc(r.h.woreda) : ''}</td><td class="n">${esc(r.h.rooms || '—')}</td>
-  <td class="n"><span class="stars">${stars(Number(r.h.currentStar || 0))}</span></td><td class="n">${r.ev ? `<span class="stars">${stars(r.ev.achieved)}</span>` : '—'}</td>
-  <td>${r.ev ? `<span class="pill p-${r.ev.verdict}">${verdictText(r.ev.verdict)}</span>` : r.any ? '<span class="pill p-draft">Draft in progress</span>' : '<span class="note">Not assessed</span>'}</td>
-  <td><div class="bar" style="margin:0;gap:6px"><button class="btn sm" data-edit="${esc(r.h.id)}">Profile</button><button class="btn sm em" data-assess="${esc(r.h.id)}" ${ro() ? 'disabled' : ''}>${r.any && r.any.status !== 'final' ? 'Continue' : 'Assess'}</button>${r.a ? `<button class="btn sm" data-open-report="${esc(r.a.id)}">Report</button>` : ''}</div></td></tr>`).join('')}
-  </tbody></table></div>${rows.length ? '' : '<p class="note">No hotels match.</p>'}`;
+  const hs = hotelList(); if (!hs.length) return emptyState();
+  const q = st.q.toLowerCase(), R = rows();
+  const list = R.filter(r => (!q || [r.h.name, r.h.subcity, r.h.licence, r.h.woreda].join(' ').toLowerCase().includes(q)) && (!st.fv || verdictOf(r) === st.fv));
+  const cnt = k => R.filter(r => verdictOf(r) === k).length;
+  return `<div class="filters"><div class="search" style="flex:1 1 260px;max-width:400px">${I('search')}<input type="search" id="q" placeholder="Search name, area, licence…" value="${esc(st.q)}" aria-label="Search hotels"></div>
+  <div class="chipset" role="radiogroup" aria-label="Filter by result">${[['', 'All', hs.length], ['below', 'Below rating', cnt('below')], ['same', 'Confirmed', cnt('same')], ['above', 'Eligible for higher', cnt('above')], ['none', 'Not assessed', cnt('none')]].map(([k, l, n]) => `<label class="chip"><input type="radio" name="fv" value="${k}" ${st.fv === k ? 'checked' : ''}>${l} <b>${n}</b></label>`).join('')}</div>
+  <span class="grow"></span><button class="btn pri" data-act="new-hotel" ${dis()}>${I('plus')}Register hotel</button></div>
+  <section class="card tcard">${hotelTable(list)}</section>`;
 }
 function vHotel() {
   const h = st.editing || {};
-  const inp = (k, lab, type = 'text', extra = '') => `<label class="f">${lab}<input type="${type}" name="${k}" value="${esc(h[k] ?? '')}" ${extra} ${ro() ? 'disabled' : ''}></label>`;
+  const inp = (k, lab, type = 'text', extra = '') => `<label class="f">${lab}<input type="${type}" name="${k}" value="${esc(h[k] ?? '')}" ${extra} ${dis()}></label>`;
   const hist = h.id ? assessOf(h.id) : [];
-  return `<form id="hform"><div class="bar"><h2 class="grow">${h.id ? esc(h.name || 'Hotel profile') : 'Register a hotel'}</h2><button type="button" class="btn" data-act="back-hotels">Back to register</button><button class="btn pri" ${ro() ? 'disabled' : ''}>Save hotel</button></div>
-  <fieldset><legend>Identity and licence</legend><div class="grid">${inp('name', 'Hotel name *', 'text', 'required')}${inp('licence', 'Licence / registration no.')}${inp('subcity', 'Sub-city')}${inp('woreda', 'Woreda')}${inp('address', 'Address / location')}${inp('phone', 'Phone')}${inp('email', 'Email', 'email')}${inp('owner', 'Owner / company')}${inp('gm', 'General manager')}</div></fieldset>
-  <fieldset><legend>Rating held today</legend><div class="grid"><label class="f">Current star<select name="currentStar" ${ro() ? 'disabled' : ''}>${[0, 1, 2, 3, 4, 5, 6].map(s => `<option value="${s}" ${Number(h.currentStar || 0) === s ? 'selected' : ''}>${s >= 6 ? '5★ Deluxe' : s ? s + '★' : 'Not rated'}</option>`).join('')}</select></label>${inp('awarded', 'Date awarded', 'date')}${inp('certNo', 'Rating certificate no.')}</div></fieldset>
-  <fieldset><legend>What the hotel has (inventory)</legend><div class="grid">${INV.map(([k, l]) => inp(k, l, 'number', 'min="0" step="any"')).join('')}</div>
-  <p class="plabel">Facilities and services on site</p><div class="grid">${FAC.map(([k, l]) => `<label class="opt"><input type="checkbox" name="fac_${k}" ${h.fac?.[k] ? 'checked' : ''} ${ro() ? 'disabled' : ''}><span>${l}</span></label>`).join('')}</div>
-  <label class="f" style="margin-top:10px">Other notes<textarea name="notes" ${ro() ? 'disabled' : ''}>${esc(h.notes || '')}</textarea></label></fieldset>
-  ${h.id ? `<fieldset><legend>Assessment history</legend>${hist.length ? `<table><tbody>${hist.map(a => { const ev = evalA(a); return `<tr><td>${esc(a.date)}</td><td>${esc(a.inspector || '')}</td><td>${a.status === 'final' ? `<span class="pill p-${ev.verdict}">${stars(ev.achieved)} · ${verdictText(ev.verdict)}</span>` : '<span class="pill p-draft">Draft</span>'}</td><td><button type="button" class="btn sm" data-open-assess="${esc(a.id)}">Open</button> <button type="button" class="btn sm" data-open-report="${esc(a.id)}">Report</button></td></tr>`; }).join('')}</tbody></table>` : '<p class="note">No assessments yet.</p>'}</fieldset>
-  <div class="bar"><button type="button" class="btn del" data-act="del-hotel" ${ro() ? 'disabled' : ''}>${st.confirmDel ? 'Click again to delete hotel and its assessments' : 'Delete hotel'}</button></div>` : ''}</form>`;
+  return `<form id="hform"><div class="filters"><button type="button" class="btn" data-act="back-hotels">${I('back')}Register</button><span class="grow"></span>${h.id ? `<button type="button" class="btn" data-assess="${esc(h.id)}" ${dis()}>${I('play')}Assess</button>` : ''}<button class="btn pri" ${dis()}>${I('save')}Save hotel</button></div>
+  <div class="grid2 even" style="margin-top:0"><section class="card"><header><div class="grow"><h2>Identity and licence</h2></div></header><div class="formgrid">${inp('name', 'Hotel name *', 'text', 'required')}${inp('licence', 'Licence / registration no.')}${inp('subcity', 'Sub-city / kebele')}${inp('woreda', 'Woreda / zone')}${inp('address', 'Address / location')}${inp('phone', 'Phone')}${inp('email', 'Email', 'email')}${inp('owner', 'Owner / company')}${inp('gm', 'General manager')}</div></section>
+  <section class="card"><header><div class="grow"><h2>Rating held today</h2><p>Scoring ignores this; the result is compared with it at the end.</p></div></header>
+  <div class="chipset" role="radiogroup" aria-label="Current star">${DSTARS.map(s => `<label class="chip"><input type="radio" name="currentStar" value="${s}" ${Number(h.currentStar || 0) === s ? 'checked' : ''} ${dis()}>${s ? `<span class="stars">${'★'.repeat(Math.min(5, s))}</span>${s >= 6 ? ' Deluxe' : ''}` : 'Not rated'}</label>`).join('')}</div>
+  <div class="formgrid" style="margin-top:14px">${inp('awarded', 'Date awarded', 'date')}${inp('certNo', 'Rating certificate no.')}</div></section></div>
+  <section class="card" style="margin-top:18px"><header><div class="grow"><h2>What the hotel has</h2><p>Room count and floors feed the compulsory-requirement and lift checks.</p></div></header><div class="formgrid">${INV.map(([k, l]) => inp(k, l, 'number', 'min="0" step="any"')).join('')}</div>
+  <p class="plabel" style="margin-top:16px">Facilities and services on site</p><div class="chipset">${FAC.map(([k, l]) => `<label class="chip"><input type="checkbox" name="fac_${k}" ${h.fac?.[k] ? 'checked' : ''} ${dis()}>${I('check')}${l}</label>`).join('')}</div>
+  <label class="f" style="margin-top:14px">Other notes<textarea name="notes" ${dis()}>${esc(h.notes || '')}</textarea></label></section>
+  ${h.id ? `<section class="card tcard" style="margin-top:18px"><header><h2>Assessment history</h2></header>${hist.length ? `<div class="scroll"><table class="stk"><thead><tr><th>Date</th><th>Inspector</th><th>Result</th><th class="n">Open</th></tr></thead><tbody>${hist.map(a => { const ev = evalA(a); return `<tr><td>${esc(a.date)}</td><td>${esc(a.inspector || '')}</td><td>${a.status === 'final' ? `<span class="stars">${stars(ev.achieved)}</span> ${vPill(ev.verdict)}` : `<span class="pill p-draft">${I('edit')}Draft</span>`}</td><td><div class="acts"><button type="button" class="ib" data-open-assess="${esc(a.id)}" data-tip="Assessment" aria-label="Open assessment">${I('clip')}</button><button type="button" class="ib" data-open-report="${esc(a.id)}" data-tip="Result" aria-label="Open result">${I('award')}</button></div></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="note" style="padding:0 20px 18px">No assessments yet.</p>'}</section>
+  <div class="row" style="margin-top:18px"><button type="button" class="btn del" data-act="del-hotel" ${dis()}>${I('trash')}${st.confirmDel ? 'Click again to delete hotel and its assessments' : 'Delete hotel'}</button></div>` : ''}</form>`;
 }
 
 // ---------- assessment ----------
 function curAssess() { return st.assessId && st.assess[st.assessId] ? { id: st.assessId, ...st.assess[st.assessId] } : null; }
+const ring = p => { const r = 10, c = 2 * Math.PI * r; return `<svg class="ring" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="${r}" fill="none" stroke="var(--grid)" stroke-width="4"/><circle cx="13" cy="13" r="${r}" fill="none" stroke="var(--as)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(c * Math.min(1, p)).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 13 13)"/></svg>`; };
 function vAssess() {
   const a = curAssess();
   if (!a) {
-    const hs = hotelList();
-    if (!hs.length) return emptyState();
-    return `<h2>Start or continue an assessment</h2><p class="note">Choose the hotel. The assessment is done in full against every criterion, regardless of the star it holds today.</p>
-    <div class="scroll"><table class="stack"><thead><tr><th>Hotel</th><th class="n">Current</th><th>Latest</th><th></th></tr></thead><tbody>${hs.map(h => { const x = assessOf(h.id)[0]; return `<tr><td>${esc(h.name)}</td><td class="n"><span class="stars">${stars(Number(h.currentStar || 0))}</span></td><td>${x ? esc(x.date) + (x.status === 'final' ? ' · final' : ' · draft') : '—'}</td><td><button class="btn sm em" data-assess="${esc(h.id)}" ${ro() ? 'disabled' : ''}>${x && x.status !== 'final' ? 'Continue draft' : 'New assessment'}</button></td></tr>`; }).join('')}</tbody></table></div>`;
+    const hs = hotelList(); if (!hs.length) return emptyState();
+    return `<p class="note" style="margin:0 0 14px">Choose the hotel. The assessment covers every criterion, whatever star the hotel holds today.</p><section class="card tcard"><div class="scroll"><table class="stk"><thead><tr><th>Hotel</th><th class="n">Held</th><th>Latest</th><th class="n"></th></tr></thead><tbody>${hs.map(h => { const x = assessOf(h.id)[0]; return `<tr><td><div class="who"><span class="ava">${esc(initials(h.name))}</span><b>${esc(h.name)}</b></div></td><td class="n"><span class="stars">${stars(Number(h.currentStar || 0))}</span></td><td>${x ? esc(x.date) + (x.status === 'final' ? ' · final' : ' · draft') : '—'}</td><td><div class="acts"><button class="btn sm pri" data-assess="${esc(h.id)}" ${dis()}>${I('play')}${x && x.status !== 'final' ? 'Continue draft' : 'New assessment'}</button></div></td></tr>`; }).join('')}</tbody></table></div></section>`;
   }
-  const h = hotelFor(a), ev = evalA(a), fin = a.status === 'final', dis = (ro() || fin) ? 'disabled' : '';
-  const catBtn = (id, name, sub) => `<button data-cat="${id}" aria-current="${st.cat === id}"><span>${esc(name)}</span><small>${sub}</small></button>`;
+  const h = hotelFor(a), ev = evalA(a), fin = a.status === 'final', d = (ro() || fin) ? 'disabled' : '';
   const mandMet = ev.reqs.filter(r => r.met !== null).length;
-  const nav = catBtn('mand', 'Compulsory requirements', `${mandMet}/${ev.reqs.length}`) +
-    S.sections.map(s => `<div class="sec">${esc(s.name)}</div>` + ev.cats.filter(c => c.cat.section === s.id).map(c => catBtn(c.cat.id, c.cat.no + '. ' + c.cat.name, `${c.answered}/${c.total} · ${c.score}/${c.max}`)).join('')).join('');
+  const catBtn = (id, name, sub, p) => `<button data-cat="${id}" aria-current="${st.cat === id}">${ring(p)}<span>${esc(name)}</span><small>${sub}</small></button>`;
+  const nav = catBtn('mand', 'Compulsory', `${mandMet}/${ev.reqs.length}`, mandMet / ev.reqs.length) +
+    S.sections.map(s => `<div class="sec">${esc(s.name)}</div>` + ev.cats.filter(c => c.cat.section === s.id).map(c => catBtn(c.cat.id, c.cat.no + '. ' + c.cat.name, `${Math.round(c.pct)}%`, c.total ? c.answered / c.total : 1)).join('')).join('');
   let body;
   if (st.cat === 'mand') {
-    body = `<h2>Compulsory requirements</h2><p class="note">Each must be met for the star levels shown. A requirement not met caps the result below that level, whatever the points. Room count is taken from the hotel profile.</p>` +
+    body = `<section class="card"><header><div class="grow"><h2>Compulsory requirements</h2><p>Each must be met for the star levels shown. One not met caps the result below that level, whatever the points.</p></div></header>` +
       ev.reqs.map(r => `<div class="req"><div class="t"><b>${esc(r.cat)}</b> · ${esc(r.text)}<br><span class="note">Required for ${r.stars.length >= 6 ? 'all stars' : r.stars.filter(s => s < 6).map(s => s + '★').join(', ')}</span></div>
-      ${r.auto ? `<span class="pill ${r.met ? 'p-above' : 'p-below'}">${r.met ? 'Met' : 'Not met'} (${esc(h.rooms || 0)} rooms)</span>` :
-      `<div class="seg" role="group" aria-label="${esc(r.text)}"><button class="y" aria-pressed="${r.met === true}" data-mand="${r.id}" data-v="1" ${dis}>Met</button><button class="n" aria-pressed="${r.met === false}" data-mand="${r.id}" data-v="0" ${dis}>Not met</button></div>`}</div>`).join('');
+      ${r.auto ? `<span class="pill ${r.met ? 'p-above' : 'p-below'}">${I(r.met ? 'check' : 'x')}${r.met ? 'Met' : 'Not met'} · ${esc(h.rooms || 0)} rooms</span>` :
+      `<div class="seg" role="group" aria-label="${esc(r.text)}"><button class="y" aria-pressed="${r.met === true}" data-mand="${r.id}" data-v="1" ${d}>${I('check')}Met</button><button class="n" aria-pressed="${r.met === false}" data-mand="${r.id}" data-v="0" ${d}>${I('x')}Not met</button></div>`}</div>`).join('') + '</section>';
   } else {
-    const c = ev.cats.find(x => x.cat.id === st.cat) || ev.cats[0];
-    const ans = a.answers || {};
-    body = `<div class="bar"><h2 class="grow">${c.cat.no}. ${esc(c.cat.name)}</h2><span class="sc">${c.score} / ${c.max} · ${Math.round(c.pct)}%</span></div>` + c.items.map(ir => {
+    const c = ev.cats.find(x => x.cat.id === st.cat) || ev.cats[0], ans = a.answers || {};
+    body = `<div class="row" style="margin-bottom:12px"><h2 class="grow">${c.cat.no}. ${esc(c.cat.name)}</h2><span class="sc">${c.score} / ${c.max} · ${Math.round(c.pct)}%</span></div>` + c.items.map(ir => {
       const it = ir.item, av = ans[it.id] || {};
-      if (ir.na) return `<div class="item"><header><h3>${esc(it.name)}</h3><span class="note">Not applicable – building has fewer than 3 floors</span></header></div>`;
+      if (ir.na) return `<section class="card item"><header><h3>${esc(it.name)}</h3><span class="note">Not applicable – fewer than 3 floors</span></header></section>`;
       const parts = it.parts.map((p, pi) => {
-        if (p[0] === 't') return `<label class="opt"><input type="checkbox" data-it="${it.id}" data-p="${pi}" ${av[pi] === true ? 'checked' : ''} ${dis}><span class="pt">+${p[1]}</span><span>${esc(p[2])}</span></label>`;
+        if (p[0] === 't') return `<label class="opt"><input type="checkbox" data-it="${it.id}" data-p="${pi}" ${av[pi] === true ? 'checked' : ''} ${d}><span class="pt">+${p[1]}</span><span>${esc(p[2])}</span></label>`;
         const name = `r_${it.id}_${pi}`;
-        return `<div class="plabel">${esc(p[1] === 'Level' ? 'Choose the description that matches what you observe' : p[1])}</div>` + p[2].map((o, oi) => `<label class="opt ${o[1].startsWith('!') ? 'bad' : ''}"><input type="radio" name="${name}" data-it="${it.id}" data-p="${pi}" value="${oi}" ${String(av[pi]) === String(oi) ? 'checked' : ''} ${dis}><span class="pt">${o[0]}</span><span>${esc(o[1].replace(/^!/, ''))}${o[1].startsWith('!') ? ' <b>(unacceptable)</b>' : ''}</span></label>`).join('') +
-          (p[1] !== 'Level' ? `<label class="opt"><input type="radio" name="${name}" data-it="${it.id}" data-p="${pi}" value="" ${av[pi] === undefined || av[pi] === '' || av[pi] === null ? 'checked' : ''} ${dis}><span class="pt">0</span><span>None / not provided</span></label>` : '');
+        return `<div class="plabel">${esc(p[1] === 'Level' ? 'Choose the description that matches what you observe' : p[1])}</div><div class="opts">` + p[2].map((o, oi) => `<label class="opt ${o[1].startsWith('!') ? 'bad' : ''}"><input type="radio" name="${name}" data-it="${it.id}" data-p="${pi}" value="${oi}" ${String(av[pi]) === String(oi) ? 'checked' : ''} ${d}><span class="pt">${o[0]}</span><span>${esc(o[1].replace(/^!/, ''))}${o[1].startsWith('!') ? ' <b>· unacceptable</b>' : ''}</span></label>`).join('') +
+          (p[1] !== 'Level' ? `<label class="opt"><input type="radio" name="${name}" data-it="${it.id}" data-p="${pi}" value="" ${av[pi] === undefined || av[pi] === '' || av[pi] === null ? 'checked' : ''} ${d}><span class="pt">0</span><span>None / not provided</span></label>` : '') + '</div>';
       }).join('');
-      return `<div class="item ${ir.fail ? 'fail' : ''}"><header><h3>${esc(it.name)}</h3><span class="sc">${ir.score} / ${ir.max}</span></header>${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}${parts}
-      <label class="f" style="margin-top:8px">Evidence / observation<textarea data-note="${it.id}" ${dis}>${esc(a.notes?.[it.id] || '')}</textarea></label></div>`;
+      return `<section class="card item ${ir.fail ? 'fail' : ''}"><header><h3>${esc(it.name)}</h3><span class="sc">${ir.score} / ${ir.max}</span></header>${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}${it.parts.every(p => p[0] === 't') ? '<div class="plabel">Tick what is present</div>' : ''}<div class="opts">${parts}</div>
+      <label class="f" style="margin-top:10px">Evidence / observation<textarea data-note="${it.id}" ${d}>${esc(a.notes?.[it.id] || '')}</textarea></label></section>`;
     }).join('');
   }
-  return `<div class="bar"><h2 class="grow">${esc(h.name || 'Hotel')} <span class="stars" style="font-size:16px">${stars(Number(h.currentStar || 0))} held</span></h2>
-    <label class="f" style="max-width:170px">Date<input type="date" id="adate" value="${esc(a.date)}" ${dis}></label>
-    <label class="f" style="max-width:240px">Inspector(s)<input type="text" id="ainsp" value="${esc(a.inspector || '')}" ${dis}></label></div>
-  <div class="live" aria-live="polite"><span>Section 1 <b>${fmt(ev.sec.S1.pct)}%</b></span><span>Section 2 <b>${fmt(ev.sec.S2.pct)}%</b></span><span>Points support <b>${E.starLabel(ev.pointsStar)}</b></span><span>Compulsory cap <b>${E.starLabel(ev.cap)}</b></span>
-    <span>Result <b class="stars">${ev.achieved ? stars(ev.achieved) : 'Not rated'}</b></span><span class="pill p-${ev.verdict}">${verdictText(ev.verdict)}</span><span class="note">${ev.answeredItems}/${ev.totalItems} criteria · ${fin ? 'Final' : 'Draft – saved automatically'}</span>
-    <span class="grow"></span>${fin ? `<button class="btn sm" data-act="reopen" ${ro() ? 'disabled' : ''}>Reopen</button>` : `<button class="btn sm em" data-act="finalise" ${ro() ? 'disabled' : ''}>Finalise</button>`}<button class="btn sm" data-open-report="${esc(a.id)}">View result</button></div>
-  <div class="assess"><div class="cats">${nav}</div><div>${body}
-  <div class="bar" style="margin-top:12px">${navNext()}</div></div></div>`;
-}
-function navNext() {
   const ids = ['mand', ...S.categories.map(c => c.id)], i = ids.indexOf(st.cat);
-  return (i > 0 ? `<button class="btn" data-cat="${ids[i - 1]}">← Previous</button>` : '') + (i < ids.length - 1 ? `<button class="btn pri" data-cat="${ids[i + 1]}">Next →</button>` : `<button class="btn em" data-act="finalise" ${ro() ? 'disabled' : ''}>Finalise assessment</button>`);
+  const pager = `<div class="row" style="margin-top:6px">${i > 0 ? `<button class="btn" data-cat="${ids[i - 1]}">${I('back')}Previous</button>` : ''}<span class="grow"></span>${i < ids.length - 1 ? `<button class="btn pri" data-cat="${ids[i + 1]}">Next${I('next')}</button>` : `<button class="btn pri" data-act="finalise" ${ro() || fin ? 'disabled' : ''}>${I('lock')}Finalise assessment</button>`}</div>`;
+  const m = (lab, val, pct) => `<div class="m"><small>${lab}</small><b>${val}</b>${pct != null ? `<div class="mini"><i data-w="${Math.min(100, pct).toFixed(1)}" style="width:0"></i></div>` : ''}</div>`;
+  return `<div class="filters"><div class="who"><span class="ava">${esc(initials(h.name))}</span><div><b>${esc(h.name || 'Hotel')}</b><small><span class="stars">${stars(Number(h.currentStar || 0))}</span> held · ${fin ? 'final' : 'draft, saved automatically'}</small></div></div><span class="grow"></span>
+    <label class="f" style="flex:0 1 170px">Date<input type="date" id="adate" value="${esc(a.date)}" ${d}></label><label class="f" style="flex:0 1 240px">Inspector(s)<input type="text" id="ainsp" value="${esc(a.inspector || '')}" ${d}></label></div>
+  <section class="card summary" aria-live="polite">${m('Section 1', fmt(ev.sec.S1.pct) + '%', ev.sec.S1.pct)}${m('Section 2', fmt(ev.sec.S2.pct) + '%', ev.sec.S2.pct)}${m('Points support', sLab(ev.pointsStar))}${m('Compulsory cap', sLab(ev.cap))}
+    <div class="m"><small>Result · ${ev.answeredItems}/${ev.totalItems} criteria</small><b class="stars">${ev.achieved ? stars(ev.achieved) : 'Not rated'}</b></div>
+    <div class="row">${vPill(ev.verdict)}${fin ? `<button class="ib" data-act="reopen" data-tip="Reopen to edit" aria-label="Reopen" ${dis()}>${I('unlock')}</button>` : `<button class="ib" data-act="finalise" data-tip="Finalise" aria-label="Finalise" ${dis()}>${I('lock')}</button>`}</div></section>
+  <div class="assess"><nav class="card cats" aria-label="Assessment sections">${nav}</nav><div>${body}${pager}</div></div>`;
 }
 function visitCat(id) {
   st.cat = id;
@@ -237,41 +402,43 @@ function visitCat(id) {
 }
 
 // ---------- report ----------
-function meter(label, pct, current) {
+function meter(label, pct) {
   return `<div class="meter"><div class="lab"><b>${label}</b><span>${fmt(pct)}%</span></div><div class="track"><div class="fill" data-w="${Math.min(100, pct).toFixed(1)}"></div>
-  ${S.thresholds.map(t => `<div class="tick" style="left:${t.min}%" title="${t.label} ≥ ${t.min}%"><span>${t.star >= 6 ? '5★D' : t.star + '★'}</span></div>`).join('')}</div></div>`;
+  ${S.thresholds.map(t => `<div class="tick" style="left:${t.min}%"><span>${t.star >= 6 ? '5★D' : t.star + '★'}</span></div>`).join('')}</div></div>`;
 }
 function gapHtml(ev, target, title) {
   const g = E.gapTo(S, ev, target); if (!g) return '';
   if (g.ok) return `<h3>${title}</h3><p>All compulsory requirements and section thresholds for ${g.label} are met.</p>`;
-  return `<h3>${title}</h3>
-  ${g.reqs.length ? `<p class="plabel">Compulsory requirements to put in place</p><ul>${g.reqs.map(r => `<li><b>${esc(r.cat)}:</b> ${esc(r.text)}${r.met === null ? ' <span class="note">(not yet checked)</span>' : ''}</li>`).join('')}</ul>` : ''}
-  ${g.sections.filter(s => s.need > 0).map(s => `<p class="plabel">${esc(s.sec.name)}: ${fmt(s.pct)}% now, ${s.min}% needed – gain at least ${s.need} points. Biggest opportunities:</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>Area</th><th>Criterion</th><th class="n">Now</th><th class="n">Possible</th><th>What to improve</th></tr></thead><tbody>
-  ${s.picks.map(p => `<tr><td>${esc(p.cat.name)}</td><td>${esc(p.item.name)}</td><td class="n">${p.score}</td><td class="n">${p.max}</td><td>${p.next ? `Reach: ${esc(p.next.text)} (${p.next.pts} pts)` : 'Provide the missing facilities/services listed in this criterion'}</td></tr>`).join('')}
+  return `<h3 style="margin:6px 0 10px">${title}</h3>
+  ${g.reqs.length ? `<p class="plabel">Compulsory requirements to put in place</p><ul class="checks">${g.reqs.map(r => `<li><span class="${r.met === null ? 'q' : 'x'}">${I(r.met === null ? 'alert' : 'x')}</span><span><b>${esc(r.cat)}:</b> ${esc(r.text)}${r.met === null ? ' <span class="note">(not yet checked)</span>' : ''}</span></li>`).join('')}</ul>` : ''}
+  ${g.sections.filter(s => s.need > 0).map(s => `<p class="plabel" style="margin-top:16px">${esc(s.sec.name)}: ${fmt(s.pct)}% now, ${s.min}% needed – gain at least ${s.need} points. Biggest opportunities:</p>
+  <div class="scroll"><table class="stk"><thead><tr><th>Area</th><th>Criterion</th><th class="n">Now</th><th class="n">Possible</th><th>What to improve</th></tr></thead><tbody>
+  ${s.picks.map(p => `<tr><td>${esc(p.cat.name)}</td><td><b>${esc(p.item.name)}</b></td><td class="n">${p.score}</td><td class="n">${p.max}</td><td>${p.next ? `Reach: ${esc(p.next.text)} <span class="note">(${p.next.pts} pts)</span>` : 'Provide the missing facilities/services in this criterion'}</td></tr>`).join('')}
   </tbody></table></div>${s.reachable ? '' : '<p class="note">Even full marks in the remaining criteria would not close this gap.</p>'}`).join('')}`;
 }
 function vReport() {
   const a = curAssess();
-  if (!a) return `<h2>Result &amp; recommendation</h2><p class="note">Open a hotel's assessment from the register or the dashboard to see its result.</p>`;
+  if (!a) return `<section class="card empty">${LOGO}<h2>No assessment selected</h2><p class="note">Open a hotel's result from the register or the dashboard.</p><button class="btn pri" data-act="back-hotels">${I('hotel')}Hotel register</button></section>`;
   const h = hotelFor(a), ev = evalA(a), cur = ev.current;
   const head = ev.verdict === 'below' ? `Scores below its ${E.starLabel(cur)} rating` : ev.verdict === 'above' ? `Qualifies for ${E.starLabel(ev.achieved)} – recommend applying` : `${E.starLabel(cur)} rating confirmed`;
-  const why = ev.cap < ev.pointsStar ? `Points support ${E.starLabel(ev.pointsStar)}, but compulsory requirements limit the result to ${E.starLabel(ev.cap)}.` : `Both sections must reach the threshold; the lower section decides. Section 1 supports ${E.starLabel(ev.secGrades.S1)}, Section 2 supports ${E.starLabel(ev.secGrades.S2)}.`;
-  let rec = '';
+  const why = ev.cap < ev.pointsStar ? `Points support ${E.starLabel(ev.pointsStar)}, but compulsory requirements limit the result to ${E.starLabel(ev.cap)}.` : `Both sections must reach the threshold; the lower decides. Section 1 supports ${E.starLabel(ev.secGrades.S1)}, Section 2 supports ${E.starLabel(ev.secGrades.S2)}.`;
+  let rec;
   if (ev.verdict === 'below') rec = gapHtml(ev, cur, `What ${esc(h.name)} must improve to keep ${E.starLabel(cur)}`);
-  else if (ev.verdict === 'above') rec = `<p>The hotel meets every requirement for <b>${E.starLabel(ev.achieved)}</b>. Recommend it applies for regrading to ${E.starLabel(ev.achieved)}.</p>` + (ev.achieved < 6 ? gapHtml(ev, ev.achieved + 1, `Further path to ${E.starLabel(ev.achieved + 1)}`) : '');
+  else if (ev.verdict === 'above') rec = `<p>The hotel meets every requirement for <b>${E.starLabel(ev.achieved)}</b>. Recommend it applies for regrading.</p>` + (ev.achieved < 6 ? gapHtml(ev, ev.achieved + 1, `Further path to ${E.starLabel(ev.achieved + 1)}`) : '');
   else rec = `<p>The hotel keeps its ${E.starLabel(cur)} rating.</p>` + (cur < 6 ? gapHtml(ev, cur + 1, `Path to ${E.starLabel(cur + 1)}`) : '');
-  return `<div class="bar"><h2 class="grow">${esc(h.name)} · assessment of ${esc(a.date)}</h2><button class="btn" data-open-assess="${esc(a.id)}">Open assessment</button><button class="btn pri" data-act="copy">Copy report text</button></div>
-  ${a.status !== 'final' ? '<div class="flag"><b>Draft.</b> This result is provisional until the assessment is finalised.</div>' : ''}
-  ${!ev.complete ? `<div class="flag">${ev.totalItems - ev.answeredItems} criteria and ${ev.reqs.filter(r => r.met === null).length} compulsory requirements are not yet recorded; unrecorded items count as zero / not met.</div>` : ''}
-  <div class="verdict ${ev.verdict}"><div class="big">${ev.achieved >= 6 ? '5★ D' : ev.achieved ? ev.achieved + '★' : 'Basic'}</div><div><h2>${head}</h2><p style="margin:.4em 0 0">Held today: <b>${E.starLabel(cur)}</b> · Assessed: <b>${E.starLabel(ev.achieved)}</b> · Total ${ev.total.score}/${ev.total.max} (${fmt(ev.total.pct)}%)</p><p style="margin:.3em 0 0">${why}</p></div></div>
-  ${ev.remedy ? `<div class="flag"><b>3-month remedy rule.</b> ${ev.fails.length} criterion${ev.fails.length > 1 ? 'a are' : ' is'} at an unacceptable level: ${ev.fails.map(f => esc(f.item.name) + ' (' + esc(f.cat.name) + ')').join('; ')}. Grading is suspended until these are fixed to the inspectors' satisfaction, by <b>${esc(addMonths(a.date, S.remedyMonths))}</b>. If not fixed in time, the grading application is rejected.</div>` : ''}
-  <div class="two"><section class="panel"><h3>Section scores against star thresholds</h3>${meter('Section 1 · Standard criteria', ev.sec.S1.pct)}${meter('Section 2 · Category-specific', ev.sec.S2.pct)}
-  <p class="note">Thresholds: 5★ Deluxe 90%, 5★ 80%, 4★ 70%, 3★ 60%, 2★ 50%, 1★ 30%, in both sections.</p></section>
-  <section class="panel"><h3>Compulsory requirements</h3>${ev.reqs.filter(r => r.met !== true).length ? `<ul>${ev.reqs.filter(r => r.met !== true).map(r => `<li><b>${r.met === false ? 'Not met' : 'Not checked'}</b> – ${esc(r.text)} <span class="note">(${r.stars.length >= 6 ? 'all stars' : r.stars.filter(s => s < 6).map(s => s + '★').join(', ')})</span></li>`).join('')}</ul>` : '<p>All compulsory requirements are met.</p>'}</section></div>
-  <section style="margin-top:22px"><h2>Recommendation</h2>${rec}</section>
-  <section style="margin-top:22px"><h2>Scores by category</h2><div class="scroll"><table class="stack"><thead><tr><th>Category</th><th>Section</th><th class="n">Score</th><th class="n">Max</th><th class="n">%</th></tr></thead><tbody>
-  ${ev.cats.map(c => `<tr><td>${c.cat.no}. ${esc(c.cat.name)}</td><td>${c.cat.section === 'S1' ? 'Section 1' : 'Section 2'}</td><td class="n">${c.score}</td><td class="n">${c.max}</td><td class="n">${Math.round(c.pct)}%</td></tr>`).join('')}</tbody></table></div></section>`;
+  const unmet = ev.reqs.filter(r => r.met !== true);
+  return `${a.status !== 'final' ? `<div class="flag">${I('edit')}<div><b>Draft.</b> This result is provisional until the assessment is finalised.</div></div>` : ''}
+  ${!ev.complete ? `<div class="flag">${I('alert')}<div>${ev.totalItems - ev.answeredItems} criteria and ${ev.reqs.filter(r => r.met === null).length} compulsory requirements are not yet recorded; they count as zero / not met.</div></div>` : ''}
+  <section class="hero ${ev.verdict === 'below' ? 'below' : ''}">${SEAL(ev.achieved)}<div><div style="font-size:13px;color:rgb(255 255 255/.75)">${esc(h.name)} · assessed ${esc(a.date)}${a.inspector ? ' by ' + esc(a.inspector) : ''}</div><h2>${head}</h2><p>${why}</p></div>
+    <div class="cmp"><div><small>Held</small>${sLab(cur)}</div>${I(VI[ev.verdict])}<div><small>Assessed</small>${sLab(ev.achieved)}</div><div><small>Total</small>${Math.round(ev.total.pct)}%</div></div></section>
+  ${ev.remedy ? `<div class="flag b">${I('clock')}<div><b>3-month remedy rule.</b> ${ev.fails.length} ${ev.fails.length > 1 ? 'criteria are' : 'criterion is'} at an unacceptable level: ${ev.fails.map(f => esc(f.item.name) + ' (' + esc(f.cat.name) + ')').join('; ')}. Grading is suspended until fixed to the inspectors' satisfaction, by <b>${esc(addMonths(a.date, S.remedyMonths))}</b>; otherwise the application is rejected.</div></div>` : ''}
+  <div class="grid2 even" style="margin-top:0"><section class="card"><header><div class="grow"><h2>Category profile</h2><p>Score by category. The dashed gold ring is the ${ev.verdict === 'below' ? 'threshold to keep the current star' : 'next star threshold'}.</p></div></header>
+    <div class="fig" data-chart="radar" style="height:360px"></div><div class="legend"><span><i style="background:var(--as)"></i>Assessed score</span><span><i style="background:var(--gold)"></i><span data-tl>Threshold</span></span></div></section>
+  <section class="card"><header><div class="grow"><h2>Sections against star thresholds</h2><p>Both sections must clear a threshold for that star.</p></div></header>${meter('Section 1 · Standard criteria', ev.sec.S1.pct)}${meter('Section 2 · Category-specific', ev.sec.S2.pct)}
+    <h3 style="margin-top:4px">Compulsory requirements</h3>${unmet.length ? `<ul class="checks">${unmet.map(r => `<li><span class="${r.met === false ? 'x' : 'q'}">${I(r.met === false ? 'x' : 'alert')}</span><span>${esc(r.text)} <span class="note">· ${r.met === false ? 'not met' : 'not checked'} · ${r.stars.length >= 6 ? 'all stars' : r.stars.filter(s => s < 6).map(s => s + '★').join(', ')}</span></span></li>`).join('')}</ul>` : `<ul class="checks"><li><span class="ok">${I('check')}</span>All ${ev.reqs.length} compulsory requirements are met.</li></ul>`}</section></div>
+  <section class="card" style="margin-top:18px"><header><div class="grow"><h2>Recommendation</h2></div><button class="btn" data-act="copy">${I('copy')}Copy report text</button></header>${rec}</section>
+  <section class="card tcard" style="margin-top:18px"><header><h2>Scores by category</h2></header><div class="scroll"><table><thead><tr><th>Category</th><th>Section</th><th class="n">Score</th><th class="n">Max</th><th style="width:34%">Share of maximum</th></tr></thead><tbody>
+  ${ev.cats.map(c => `<tr><td>${c.cat.no}. ${esc(c.cat.name)}</td><td>${c.cat.section === 'S1' ? 'Section 1' : 'Section 2'}</td><td class="n">${c.score}</td><td class="n">${c.max}</td><td><div class="row" style="flex-wrap:nowrap"><div class="mini grow" style="margin:0"><i data-w="${c.pct.toFixed(1)}" style="width:0"></i></div><b style="min-width:40px;text-align:right">${Math.round(c.pct)}%</b></div></td></tr>`).join('')}</tbody></table></div></section>`;
 }
 function reportText(a) {
   const h = hotelFor(a), ev = evalA(a), L = [];
@@ -289,21 +456,23 @@ function reportText(a) {
   return L.join('\n');
 }
 
-// ---------- standard reference ----------
+// ---------- standard ----------
 function vStandard() {
-  return `<h2>${esc(S.code)} · ${esc(S.title)}</h2>
-  <div class="two" style="margin-top:14px"><section class="panel"><h3>How the star is decided</h3><ol>
-  <li>Every criterion is scored on site. Graded criteria: pick the description that matches. Checklist criteria: tick what is present.</li>
-  <li>Section 1 (exterior, bedrooms, bathrooms) and Section 2 (all other categories) are scored as a percentage of their maximum.</li>
-  <li>The star is the highest level whose minimum is reached in <b>both</b> sections: ${S.thresholds.map(t => `${t.label} ≥ ${t.min}%`).join(', ')}; below 30% is Basic.</li>
-  <li>The result is then capped by the compulsory requirements for each level.</li>
+  const mx = S.categories.map(c => ({ c, m: c.items.reduce((s, i) => s + E.itemMax(i), 0) })), top = Math.max(...mx.map(x => x.m));
+  return `<div class="grid2 even" style="margin-top:0"><section class="card"><header><div class="grow"><h2>How the star is decided</h2></div></header><ol style="padding-left:20px;margin:0;display:grid;gap:6px">
+  <li>Every criterion is scored on site: pick the matching description for graded criteria, tick what is present for checklists.</li>
+  <li>Section 1 (exterior, bedrooms, bathrooms) and Section 2 (all other categories) are each scored as a percentage.</li>
+  <li>The star is the highest level reached in <b>both</b> sections: ${S.thresholds.map(t => `${t.label} ≥ ${t.min}%`).join(', ')}; below 30% is Basic.</li>
+  <li>The result is capped by the compulsory requirements for each level.</li>
   <li>A criterion at the unacceptable level gives 3 months to remedy, with grading suspended; if not fixed, the application is rejected.</li>
-  <li>The result is compared with the star held today: below → improvement list; equal → confirmed; above → recommend applying for the higher star.</li></ol>
-  <p class="note">The printed standard's subtotal boxes do not always equal the sum of their criteria (e.g. Bedrooms shows 317 but its criteria add to 282). This system uses the maximum actually achievable from the criteria, so percentages are fair. Lifts count only for buildings of 3 floors or more.</p></section>
-  <section class="panel"><h3>Maximum points used</h3><table><tbody>${S.categories.map(c => `<tr><td>${c.no}. ${esc(c.name)}</td><td>${c.section === 'S1' ? 'Sec 1' : 'Sec 2'}</td><td class="n">${c.items.reduce((s, i) => s + E.itemMax(i), 0)}</td><td class="n note">doc ${c.docMax}</td></tr>`).join('')}</tbody></table></section></div>
-  ${window.HSR_BACKEND === 'api' ? `<section class="panel" style="margin-top:22px"><h3>Backup and restore</h3><p class="note">Download a copy of every hotel and assessment regularly. Restoring replaces all current data with the file's contents.</p>
-  <div class="bar"><a class="btn pri" href="api/export" download>Download backup (.json)</a><label class="btn" style="display:inline-flex;align-items:center">Restore from backup…<input type="file" id="importFile" accept="application/json,.json" hidden ${ro() ? 'disabled' : ''}></label></div></section>` : ''}
-  <section style="margin-top:22px"><h3>Compulsory requirements by star</h3><div class="scroll"><table class="stack"><thead><tr><th>Area</th><th>Requirement</th>${[1, 2, 3, 4, 5].map(s => `<th class="n">${s}★</th>`).join('')}</tr></thead><tbody>${S.mandatory.map(r => `<tr><td>${esc(r.cat)}</td><td>${esc(r.text)}</td>${[1, 2, 3, 4, 5].map(s => `<td class="n">${r.stars.includes(s) ? '●' : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+  <li>The result is compared with the star held today: below → improvement list; equal → confirmed; above → recommend applying.</li></ol>
+  <p class="note">Printed subtotals do not always equal the sum of their criteria (Bedrooms shows 317; its criteria add to 282). The system uses the achievable maximum so percentages are fair. Lifts count only for buildings of 3+ floors.</p></section>
+  <section class="card"><header><div class="grow"><h2>Maximum points by category</h2><p>Achievable maximum used here, with the printed subtotal after the slash.</p></div></header>
+  ${mx.map(({ c, m }) => { const k = tipKey(c.name, [['Used maximum', String(m), c.section === 'S1' ? 'var(--held)' : 'var(--as)'], ['Printed subtotal', String(c.docMax)]]); return `<div class="mark" tabindex="0" data-t="${k}" style="display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:4px 10px;margin:8px 0;font-size:14px"><span>${c.no}. ${esc(c.name)}</span><b style="text-align:right">${m} <span class="note">/${c.docMax}</span></b><div class="mini" style="grid-column:1/-1;margin:0"><i data-w="${(100 * m / top).toFixed(1)}" style="width:0;background:${c.section === 'S1' ? 'var(--held)' : 'var(--as)'}"></i></div></div>`; }).join('')}
+  <div class="legend"><span><i style="background:var(--held)"></i>Section 1</span><span><i style="background:var(--as)"></i>Section 2</span></div></section></div>
+  ${window.HSR_BACKEND === 'api' ? `<section class="card" style="margin-top:18px"><header><div class="grow"><h2>Backup and restore</h2><p>Download a copy of every hotel and assessment regularly. Restoring replaces all current data with the file's contents.</p></div></header>
+  <div class="row"><a class="btn pri" href="api/export" download>${I('down')}Download backup (.json)</a><label class="btn">${I('up')}Restore from backup…<input type="file" id="importFile" accept="application/json,.json" hidden ${dis()}></label></div></section>` : ''}
+  <section class="card tcard" style="margin-top:18px"><header><h2>Compulsory requirements by star</h2></header><div class="scroll"><table class="stk"><thead><tr><th>Area</th><th>Requirement</th>${[1, 2, 3, 4, 5].map(s => `<th class="n">${s}★</th>`).join('')}</tr></thead><tbody>${S.mandatory.map(r => `<tr><td>${esc(r.cat)}</td><td>${esc(r.text)}</td>${[1, 2, 3, 4, 5].map(s => `<td class="n" style="color:var(--em)">${r.stars.includes(s) ? I('check') : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
 }
 
 // ---------- actions ----------
@@ -316,7 +485,7 @@ function newAssessment(hid) {
 }
 function sample() {
   const id = uid('h');
-  save('hotels', id, { name: 'Sample: Entoto View Hotel', licence: 'SAMPLE-001', subcity: 'Bole', woreda: '03', currentStar: 3, rooms: 48, floors: 5, lifts: 1, staff: 62, restaurants: 1, bars: 1, diningSeats: 60, meetingRooms: 2, meetingCap: 80, parking: 20, minRoomM2: 18, yearBuilt: 2012, fac: { roomService: true, cctv: true, generator: true, smokingRoom: true }, notes: 'Sample record for trying the system – delete when done.', createdAt: Date.now() });
+  save('hotels', id, { name: 'Sample: Hora Lake View Hotel', licence: 'SAMPLE-001', subcity: 'Hora', woreda: '01', currentStar: 3, rooms: 48, floors: 5, lifts: 1, staff: 62, restaurants: 1, bars: 1, diningSeats: 60, meetingRooms: 2, meetingCap: 80, parking: 20, minRoomM2: 18, yearBuilt: 2012, fac: { roomService: true, cctv: true, generator: true, smokingRoom: true }, notes: 'Sample record for trying the system – delete when done.', createdAt: Date.now() });
   const ans = {}; let k = 0;
   for (const c of S.categories) for (const it of c.items) { ans[it.id] = { __seen: true }; it.parts.forEach((p, i) => { k++; if (p[0] === 't') ans[it.id][i] = k % 3 !== 0; else ans[it.id][i] = Math.min(p[2].length - 1, (k % 4 === 0) ? 3 : 2); }); }
   const mand = Object.fromEntries(S.mandatory.map(r => [r.id, r.id !== 'm_drycl' && r.id !== 'm_business']));
@@ -324,49 +493,54 @@ function sample() {
   save('assessments', aid, { hotelId: id, date: today(), inspector: 'Sample inspector', status: 'final', curStar: 3, answers: ans, mand, notes: {}, updatedAt: Date.now() });
   st.assessId = aid; toast('Sample hotel added'); go('report');
 }
+const saveA = a => { a.updatedAt = Date.now(); const { id, ...doc } = a; save('assessments', id, doc); };
 document.addEventListener('click', e => {
-  const t = e.target.closest('button,a'); if (!t) return;
+  const t = e.target.closest('button,a,[data-open-report],[data-fv]'); if (!t) return;
   const d = t.dataset;
   if (d.openReport) { e.preventDefault(); st.assessId = d.openReport; go('report'); return; }
   if (d.openAssess) { st.assessId = d.openAssess; st.cat = 'mand'; go('assess'); return; }
   if (d.assess) { newAssessment(d.assess); return; }
   if (d.edit) { st.editing = { id: d.edit, ...st.hotels[d.edit] }; st.confirmDel = false; go('hotel'); return; }
-  if (d.cat) { visitCat(d.cat); render(); window.scrollTo({ top: 0 }); return; }
-  if (d.mand) { const a = curAssess(); if (!a) return; a.mand = { ...(a.mand || {}), [d.mand]: d.v === '1' }; a.updatedAt = Date.now(); const { id, ...doc } = a; save('assessments', id, doc); render(); return; }
+  if (d.cat) { visitCat(d.cat); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (d.fv !== undefined && st.view === 'dashboard') { st.f.verdict = st.f.verdict === d.fv ? '' : d.fv; render(); return; }
+  if (d.mand) { const a = curAssess(); if (!a) return; a.mand = { ...(a.mand || {}), [d.mand]: d.v === '1' }; saveA(a); const y = scrollY; render(); scrollTo(0, y); return; }
   const act = d.act;
   if (act === 'new-hotel') { st.editing = {}; go('hotel'); }
   else if (act === 'sample') sample();
   else if (act === 'back-hotels') go('hotels');
+  else if (act === 'clear-f') { st.f = { sub: '', held: '', verdict: '' }; render(); }
+  else if (act === 'heat-all') { st.heatAll = !st.heatAll; render(); }
   else if (act === 'del-hotel') {
     if (!st.confirmDel) { st.confirmDel = true; render(); return; }
     const hid = st.editing.id; assessOf(hid).forEach(a => remove('assessments', a.id)); remove('hotels', hid); st.editing = null; st.confirmDel = false; toast('Hotel deleted'); go('hotels');
   }
   else if (act === 'finalise' || act === 'reopen') {
-    const a = curAssess(); if (!a) return;
-    const ev = evalA(a);
+    const a = curAssess(); if (!a) return; const ev = evalA(a);
     if (act === 'finalise' && !ev.complete && !st.confirmFin) { st.confirmFin = true; toast(`${ev.totalItems - ev.answeredItems} criteria / ${ev.reqs.filter(r => r.met === null).length} requirements unrecorded – press Finalise again to confirm`); return; }
-    st.confirmFin = false; a.status = act === 'finalise' ? 'final' : 'draft'; a.updatedAt = Date.now(); const { id, ...doc } = a; save('assessments', id, doc);
+    st.confirmFin = false; a.status = act === 'finalise' ? 'final' : 'draft'; saveA(a);
     if (act === 'finalise') { toast('Assessment finalised'); go('report'); } else render();
   }
-  else if (act === 'copy') {
-    const a = curAssess(); if (!a) return;
-    navigator.clipboard.writeText(reportText(a)).then(() => toast('Report copied – paste into a letter or email'), () => toast('Copy was blocked by the browser'));
-  }
+  else if (act === 'copy') { const a = curAssess(); if (!a) return; navigator.clipboard.writeText(reportText(a)).then(() => toast('Report copied – paste into a letter or email'), () => toast('Copy was blocked by the browser')); }
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('svg') && e.target.matches?.('.mark[role=button],.mark[data-open-report]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  if (e.key === 'Escape') closeDrawer();
 });
 document.addEventListener('change', e => {
   const t = e.target, a = curAssess();
   if (t.id === 'importFile' && t.files[0]) {
-    t.files[0].text().then(txt => { const d = JSON.parse(txt); if (!d.hotels || !d.assessments) throw new Error('not a backup');
-      return fetch('api/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hotels: d.hotels, assessments: d.assessments }) }).then(r => { if (!r.ok) throw new Error(r.status); }); })
+    t.files[0].text().then(txt => { const dd = JSON.parse(txt); if (!dd.hotels || !dd.assessments) throw new Error('not a backup');
+      return fetch('api/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hotels: dd.hotels, assessments: dd.assessments }) }).then(r => { if (!r.ok) throw new Error(r.status); }); })
       .then(() => { toast('Backup restored'); st.pull && st.pull(); }, () => toast('That file is not a valid backup')); t.value = ''; return;
   }
-  if (t.id === 'fv') { st.fv = t.value; render(); return; }
+  if (t.id === 'f-sub' || t.id === 'f-held' || t.id === 'f-verdict') { st.f[t.id.slice(2)] = t.value; render(); return; }
+  if (t.name === 'fv') { st.fv = t.value; render(); return; }
   if (t.dataset.it && a) {
     const ans = a.answers = a.answers || {}; const o = ans[t.dataset.it] = { ...(ans[t.dataset.it] || {}) };
     o[t.dataset.p] = t.type === 'checkbox' ? t.checked : (t.value === '' ? '' : Number(t.value));
-    a.updatedAt = Date.now(); const { id, ...doc } = a; save('assessments', id, doc); render(); return;
+    saveA(a); const y = scrollY; render(); scrollTo(0, y); return;
   }
-  if ((t.id === 'adate' || t.id === 'ainsp') && a) { a[t.id === 'adate' ? 'date' : 'inspector'] = t.value; a.updatedAt = Date.now(); const { id, ...doc } = a; save('assessments', id, doc); }
+  if ((t.id === 'adate' || t.id === 'ainsp') && a) { a[t.id === 'adate' ? 'date' : 'inspector'] = t.value; saveA(a); }
 });
 document.addEventListener('input', e => {
   const t = e.target, a = curAssess();
