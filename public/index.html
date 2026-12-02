@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hotel Star Re-Assessment</title>
+<title>Hotel Star Re-Assessment · Bishoftu City Administration</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -51,6 +51,14 @@ aside{position:sticky;top:0;height:100vh;background:linear-gradient(180deg,var(-
 .rail .menu a{justify-content:center;padding:11px}.rail .collapse{justify-content:center}.rail .collapse svg{transform:rotate(180deg)}
 .rail aside{overflow:visible}
 .rail .menu a:hover::after{content:attr(data-label);position:absolute;left:64px;background:var(--ink);color:var(--surf);padding:6px 10px;border-radius:8px;font-size:13px;white-space:nowrap;box-shadow:var(--sh);z-index:50}
+.banner{display:flex;align-items:center;gap:18px;padding:14px clamp(16px,3vw,36px);background:var(--surf)}
+.oflag{width:84px;height:42px;flex:none;border-radius:3px;box-shadow:0 0 0 1px light-dark(rgb(0 0 0/.1),rgb(255 255 255/.28)),0 2px 8px rgb(0 0 0/.2)}.oflag.sm{width:48px;height:24px}
+.bn-names{display:flex;flex-direction:column;line-height:1.2;flex:1}
+.bn-names small{font-size:11.5px;color:var(--mut);letter-spacing:.02em}
+.bn-names b{font:700 clamp(18px,2vw,24px)/1.15 Fraunces,Georgia,serif;margin:2px 0}
+.bn-names span{font-size:14px;color:var(--mut);font-style:italic}
+.bn-sys{text-align:right;line-height:1.25;border-left:1px solid var(--line);padding-left:18px}.bn-sys b{display:block;font-size:15px}.bn-sys small{font-size:12px;color:var(--mut)}
+.tri{height:6px;background:linear-gradient(#e1251b 0 33.3%,#fff 33.3% 66.6%,#111 66.6%);box-shadow:inset 0 0 0 .5px rgb(0 0 0/.12)}
 .content{display:flex;flex-direction:column;min-height:100vh}
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:16px clamp(16px,3vw,36px);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .topbar .crumb{font-size:13px;color:var(--mut)}
@@ -190,6 +198,7 @@ svg.i.big{width:40px;height:40px;color:var(--em)}
 @media(max-width:1100px){.stk thead{display:none}.stk tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stk td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stk td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stk td:empty{display:none}.acts{justify-content:flex-start}}
 @media(max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.summary{grid-template-columns:repeat(3,minmax(0,1fr))}.summary>.row{grid-column:1/-1}.cats{top:84px}}
 @media(max-width:900px){
+.bn-sys{max-width:200px}
 .admgrid{grid-template-columns:minmax(0,1fr)}.admlist{border-right:0;padding-right:0;border-bottom:1px solid var(--line);padding-bottom:16px}
 .shell,.shell.rail{grid-template-columns:minmax(0,1fr);background:none}
 aside,.rail aside{position:fixed;left:0;top:0;bottom:0;width:272px;transform:translateX(-100%);transition:transform .25s ease;box-shadow:0 0 40px rgb(0 0 0/.4);overflow:hidden}
@@ -201,6 +210,7 @@ aside,.rail aside{position:fixed;left:0;top:0;bottom:0;width:272px;transform:tra
 .summary{position:static}
 .hero{grid-template-columns:auto minmax(0,1fr)}.hero .cmp{grid-column:1/-1}}
 @media(max-width:640px){
+.bn-sys{display:none}.banner{gap:12px;padding:12px 16px}.oflag{width:60px;height:30px}.bn-names small{font-size:10.5px}
 .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}
 .hero{grid-template-columns:minmax(0,1fr)}.badge-seal{width:84px;height:84px}
 .topbar h1{font-size:22px}
@@ -210,14 +220,18 @@ table{font-size:13px}}
 <body>
 <div class="shell" id="shell">
 <aside id="side" aria-label="Main menu">
-  <div class="brand"><svg class="seal" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0f9b6c"/><circle cx="24" cy="24" r="17.5" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-dasharray="2 2.4"/><path d="M24 11.5l3.6 7.6 8.3 1-6.1 5.7 1.6 8.2L24 30l-7.4 4 1.6-8.2-6.1-5.7 8.3-1z" fill="#f4d677"/></svg>
-  <div><b>Star Re-Assessment</b><small id="city">ES 3808-1:2014</small></div></div>
+  <div class="brand"><svg class="oflag sm" viewBox="0 0 60 30" role="img" aria-label="Flag of Oromia Regional State"><rect width="60" height="10" fill="#e1251b"/><rect y="10" width="60" height="10" fill="#fff"/><rect y="20" width="60" height="10" fill="#111"/><g transform="translate(30 15)"><rect x="-.9" y="-1.2" width="1.8" height="6.4" rx=".6" fill="#6b4423"/><path d="M0 2.2-3.2 .2M0 1.4 3 -.3" stroke="#6b4423" stroke-width=".9" stroke-linecap="round"/><g fill="#2f8f3a"><ellipse cx="0" cy="-3.6" rx="6.4" ry="3"/><circle cx="-4.6" cy="-1.8" r="2.4"/><circle cx="4.6" cy="-1.8" r="2.4"/><circle cx="-2.2" cy="-5.6" r="2.4"/><circle cx="2.4" cy="-5.6" r="2.4"/><circle cx="0" cy="-1.6" r="2.6"/></g><g fill="#4fb35a"><circle cx="-2.6" cy="-4.4" r="1.3"/><circle cx="2" cy="-4.8" r="1.2"/><circle cx="4.4" cy="-2.4" r="1"/></g></g><rect width="60" height="30" fill="none" stroke="rgb(0 0 0/.18)" stroke-width=".6"/></svg>
+  <div><b>Star Re-Assessment</b><small id="city">Bishoftu · Oromia · Ethiopia</small></div></div>
   <nav class="menu" id="menu"></nav>
   <div class="side-foot"><div class="conn"><i class="dot" id="dot"></i><span id="conn">Connecting…</span></div>
   <button class="collapse" id="collapse" aria-label="Collapse menu"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span>Collapse menu</span></button></div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="content">
+  <header class="banner" aria-label="Bishoftu City Administration"><svg class="oflag" viewBox="0 0 60 30" role="img" aria-label="Flag of Oromia Regional State"><rect width="60" height="10" fill="#e1251b"/><rect y="10" width="60" height="10" fill="#fff"/><rect y="20" width="60" height="10" fill="#111"/><g transform="translate(30 15)"><rect x="-.9" y="-1.2" width="1.8" height="6.4" rx=".6" fill="#6b4423"/><path d="M0 2.2-3.2 .2M0 1.4 3 -.3" stroke="#6b4423" stroke-width=".9" stroke-linecap="round"/><g fill="#2f8f3a"><ellipse cx="0" cy="-3.6" rx="6.4" ry="3"/><circle cx="-4.6" cy="-1.8" r="2.4"/><circle cx="4.6" cy="-1.8" r="2.4"/><circle cx="-2.2" cy="-5.6" r="2.4"/><circle cx="2.4" cy="-5.6" r="2.4"/><circle cx="0" cy="-1.6" r="2.6"/></g><g fill="#4fb35a"><circle cx="-2.6" cy="-4.4" r="1.3"/><circle cx="2" cy="-4.8" r="1.2"/><circle cx="4.4" cy="-2.4" r="1"/></g></g><rect width="60" height="30" fill="none" stroke="rgb(0 0 0/.18)" stroke-width=".6"/></svg>
+    <div class="bn-names"><small>Federal Democratic Republic of Ethiopia · Oromia Regional State</small><b id="bn-en">Bishoftu City Administration</b><span id="bn-om" lang="om">Bulchiinsa Magaalaa Bishooftuu</span></div>
+    <div class="bn-sys"><b>Hotel Star Re-Assessment</b><small>Bishoftu · Oromia · Ethiopia · ES 3808-1:2014</small></div>
+  </header><div class="tri" aria-hidden="true"></div>
   <div class="topbar"><button class="ib hamb" id="hamb" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="grow"><div class="crumb" id="crumb">Hotel inspection</div><h1 id="title">Dashboard</h1></div><div class="row" id="tact"></div></div>
   <main id="app"><p class="note">Loading…</p></main>
@@ -823,6 +837,8 @@ const stars = n => n >= 6 ? '★★★★★ Deluxe' : n > 0 ? '★'.repeat(n) :
 const sLab = n => n >= 6 ? '5★D' : n > 0 ? n + '★' : 'Basic';
 const fmt = x => (Math.round(x * 10) / 10).toFixed(1);
 const addMonths = (d, m) => { const x = new Date(d + 'T00:00:00'); x.setMonth(x.getMonth() + m); return x.toISOString().slice(0, 10); };
+const DEF_EN = 'Bishoftu City Administration', DEF_OM = 'Bulchiinsa Magaalaa Bishooftuu';
+function setBrand() { const e = (st.settings && st.settings.system?.city) || DEF_EN, o = (st.settings && st.settings.system?.cityOm) || DEF_OM; $('#bn-en').textContent = e; $('#bn-om').textContent = o; document.title = 'Hotel Star Re-Assessment · ' + e; }
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2400); };
 const initials = n => String(n || '?').replace(/^sample:\s*/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 
@@ -901,7 +917,7 @@ async function initApi() {
     try {
       const x = await j('api/rev'); if (x.rev === rev) return;
       const d = await j('api/state'); rev = d.rev; st.hotels = d.hotels; st.assess = d.assessments; st.settings = d.settings || {}; st.adminRequired = !!d.adminRequired; if (!st.adminRequired) st.adminOk = true;
-      st.city = st.settings.system?.city || d.city || ''; if (st.city) $('#city').textContent = st.city + ' · ES 3808-1:2014';
+      st.city = st.settings.system?.city || ''; setBrand();
       setConn('Server database · live', 'ok'); st.ready = true; if (!isTyping()) render();
     } catch (e) { setConn('Server not reachable – retrying', 'err'); st.ready = true; render(); }
   };
@@ -917,7 +933,7 @@ async function initStore() {
   try { db = await window.claude?.use?.('db'); } catch (e) { db = null; }
   if (!db) {
     try { const d = JSON.parse(localStorage.getItem('hsr-data') || '{}'); st.hotels = d.hotels || {}; st.assess = d.assess || {}; st.settings = d.settings || {}; } catch (e) {}
-    st.adminOk = true; st.city = st.settings.system?.city || '';
+    st.adminOk = true; st.city = st.settings.system?.city || ''; setBrand();
     setConn('Offline copy in this browser', ''); st.ready = true; render(); return;
   }
   st.db = db; st.adminOk = true;
@@ -927,7 +943,7 @@ async function initStore() {
   const sub = (col, target) => db.collection(col).onSnapshot(snap => {
     const o = {}; snap.docs.forEach(d => { if (d.exists) o[d.id] = d.data(); });
     st[target] = o;
-    if (target === 'settings') { st.city = st.settings.system?.city || ''; if (st.city) $('#city').textContent = st.city + ' · ES 3808-1:2014'; }
+    if (target === 'settings') { st.city = st.settings.system?.city || ''; setBrand(); }
     if (!snap.metadata.fromCache && ++got >= 3) { clearTimeout(timer); setConn(st.canWrite ? 'Shared database · live' : 'Shared database · view only', 'ok'); }
     st.ready = true; if (!isTyping()) render();
   }, e => { clearTimeout(timer); setConn('Database error: ' + (e.code || 'unavailable'), 'err'); st.ready = true; render(); });
@@ -992,7 +1008,7 @@ function render() {
   const v = st.view, cur = v === 'hotel' ? 'hotels' : v;
   const below = st.ready ? rows().filter(r => r.ev && r.ev.verdict === 'below').length : 0;
   $('#menu').innerHTML = MENU.map(([k, l, ic]) => `<a href="#${k}" data-label="${l}" aria-current="${k === cur ? 'page' : 'false'}">${I(ic)}<span>${l}</span>${k === 'dashboard' && below ? `<em class="badge" title="Hotels below their rating">${below}</em>` : ''}</a>`).join('');
-  const [cr, ti] = TITLES[v]; $('#crumb').textContent = (st.city ? st.city + ' · ' : '') + cr; $('#title').textContent = ti;
+  const [cr, ti] = TITLES[v]; $('#crumb').textContent = cr; $('#title').textContent = ti;
   if (!st.ready) return;
   TIPS.clear(); tipN = 0; hideTip();
   const app = $('#app');
@@ -1280,7 +1296,7 @@ function vReport() {
 }
 function reportText(a) {
   const h = hotelFor(a), ev = evalA(a), L = [];
-  L.push(`HOTEL STAR RE-ASSESSMENT – ${S.code}`, `Hotel: ${h.name || ''} (licence ${h.licence || '—'}), ${h.subcity || ''}`, `Assessment date: ${a.date}  Inspector(s): ${a.inspector || ''}  Status: ${a.status}`, '',
+  L.push(`${(st.settings.system?.city || DEF_EN).toUpperCase()} (${st.settings.system?.cityOm || DEF_OM})`, 'Oromia Regional State, Ethiopia', '', `HOTEL STAR RE-ASSESSMENT – ${S.code}`, `Hotel: ${h.name || ''} (licence ${h.licence || '—'}), ${h.subcity || ''}`, `Assessment date: ${a.date}  Inspector(s): ${a.inspector || ''}  Status: ${a.status}`, '',
     `Rating held: ${E.starLabel(ev.current)}   Assessed: ${E.starLabel(ev.achieved)}   Result: ${verdictText(ev.verdict)}`,
     `Section 1: ${fmt(ev.sec.S1.pct)}%   Section 2: ${fmt(ev.sec.S2.pct)}%   Total: ${ev.total.score}/${ev.total.max}`);
   if (ev.cap < ev.pointsStar) L.push(`Compulsory requirements cap the result at ${E.starLabel(ev.cap)}.`);
@@ -1341,8 +1357,8 @@ function vAdmin() {
         ${st.renWor ? `<form data-form="ren-wor" class="row" style="margin-top:12px;flex-wrap:nowrap"><label class="f grow">Rename woreda<input type="text" id="ren-wor" value="${esc((sel.woredas || []).find(w => w.id === st.renWor)?.name || '')}"></label><button class="btn pri" style="align-self:flex-end">${I('save')}Save</button><button type="button" class="btn" style="align-self:flex-end" data-act="ren-wor-cancel">Cancel</button></form>` : ''}`
         : '<div class="empty" style="padding:30px 10px">' + I('pin') + '<p class="note">Select or add a sub-city to manage its woredas.</p></div>'}</div>
     </div></section>
-  <div class="grid2 even"><section class="card"><header><div class="grow"><h2>System settings</h2><p>Shown in the sidebar and on every page.</p></div></header>
-    <form data-form="sys" class="row" style="flex-wrap:nowrap"><label class="f grow">City / authority name<input type="text" id="sys-city" value="${esc(st.settings.system?.city || st.city || '')}" placeholder="e.g. Bishoftu City Culture and Tourism Office" ${dis()}></label><button class="btn pri" style="align-self:flex-end" ${dis()}>${I('save')}Save</button></form></section>
+  <div class="grid2 even"><section class="card"><header><div class="grow"><h2>System settings</h2><p>Shown in the banner beside the Oromia flag and on copied reports.</p></div></header>
+    <form data-form="sys" class="formgrid" style="grid-template-columns:minmax(0,1fr)"><label class="f">Administration name (English)<input type="text" id="sys-city" value="${esc(st.settings.system?.city || DEF_EN)}" ${dis()}></label><label class="f">Administration name (Afaan Oromo)<input type="text" id="sys-cityom" value="${esc(st.settings.system?.cityOm || DEF_OM)}" lang="om" ${dis()}></label><div><button class="btn pri" ${dis()}>${I('save')}Save</button></div></form></section>
   <section class="card"><header><div class="grow"><h2>Data</h2><p>${window.HSR_BACKEND === 'api' ? 'Download a backup regularly. Restoring replaces all hotels, assessments and settings with the file contents.' : 'Sample records can be removed here.'}</p></div></header>
     <div class="row">${window.HSR_BACKEND === 'api' ? `<a class="btn pri" href="api/export" download>${I('down')}Download backup</a><label class="btn">${I('up')}Restore from backup…<input type="file" id="importFile" accept="application/json,.json" hidden ${dis()}></label>` : ''}
     <button class="btn del" data-act="del-samples" ${samples && !ro() ? '' : 'disabled'}>${I('trash')}${st.confirmSamples ? 'Click again to remove' : 'Remove sample records'} (${samples})</button></div></section></div>
@@ -1371,7 +1387,7 @@ document.addEventListener('submit', e => {
   if (k === 'ren-wor') { const n = val('ren-wor'), sub = st.selSub; let old = ''; if (!n) return;
     if (woredasOf(sub).some(w => w.toLowerCase() === n.toLowerCase())) { toast('That woreda already exists here'); return; }
     locMut(l => { const w = l.find(x => x.name === sub).woredas.find(x => x.id === st.renWor); old = w.name; w.name = n; }); cascade(h => h.subcity === sub && h.woreda === old, () => ({ woreda: n })); st.renWor = null; render(); toast('Woreda renamed; hotel records updated'); return; }
-  if (k === 'sys') { const n = val('sys-city'); save('settings', 'system', { ...(st.settings.system || {}), city: n, updatedAt: Date.now() }); st.city = n; if (n) $('#city').textContent = n + ' · ES 3808-1:2014'; toast('Settings saved'); render(); }
+  if (k === 'sys') { const n = val('sys-city') || DEF_EN, o = val('sys-cityom') || DEF_OM; save('settings', 'system', { ...(st.settings.system || {}), city: n, cityOm: o, updatedAt: Date.now() }); st.city = n; setBrand(); toast('Settings saved'); render(); }
 });
 
 // ---------- actions ----------

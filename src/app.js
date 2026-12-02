@@ -8,6 +8,8 @@ const stars = n => n >= 6 ? '★★★★★ Deluxe' : n > 0 ? '★'.repeat(n) :
 const sLab = n => n >= 6 ? '5★D' : n > 0 ? n + '★' : 'Basic';
 const fmt = x => (Math.round(x * 10) / 10).toFixed(1);
 const addMonths = (d, m) => { const x = new Date(d + 'T00:00:00'); x.setMonth(x.getMonth() + m); return x.toISOString().slice(0, 10); };
+const DEF_EN = 'Bishoftu City Administration', DEF_OM = 'Bulchiinsa Magaalaa Bishooftuu';
+function setBrand() { const e = (st.settings && st.settings.system?.city) || DEF_EN, o = (st.settings && st.settings.system?.cityOm) || DEF_OM; $('#bn-en').textContent = e; $('#bn-om').textContent = o; document.title = 'Hotel Star Re-Assessment · ' + e; }
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2400); };
 const initials = n => String(n || '?').replace(/^sample:\s*/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 
@@ -86,7 +88,7 @@ async function initApi() {
     try {
       const x = await j('api/rev'); if (x.rev === rev) return;
       const d = await j('api/state'); rev = d.rev; st.hotels = d.hotels; st.assess = d.assessments; st.settings = d.settings || {}; st.adminRequired = !!d.adminRequired; if (!st.adminRequired) st.adminOk = true;
-      st.city = st.settings.system?.city || d.city || ''; if (st.city) $('#city').textContent = st.city + ' · ES 3808-1:2014';
+      st.city = st.settings.system?.city || ''; setBrand();
       setConn('Server database · live', 'ok'); st.ready = true; if (!isTyping()) render();
     } catch (e) { setConn('Server not reachable – retrying', 'err'); st.ready = true; render(); }
   };
@@ -102,7 +104,7 @@ async function initStore() {
   try { db = await window.claude?.use?.('db'); } catch (e) { db = null; }
   if (!db) {
     try { const d = JSON.parse(localStorage.getItem('hsr-data') || '{}'); st.hotels = d.hotels || {}; st.assess = d.assess || {}; st.settings = d.settings || {}; } catch (e) {}
-    st.adminOk = true; st.city = st.settings.system?.city || '';
+    st.adminOk = true; st.city = st.settings.system?.city || ''; setBrand();
     setConn('Offline copy in this browser', ''); st.ready = true; render(); return;
   }
   st.db = db; st.adminOk = true;
@@ -112,7 +114,7 @@ async function initStore() {
   const sub = (col, target) => db.collection(col).onSnapshot(snap => {
     const o = {}; snap.docs.forEach(d => { if (d.exists) o[d.id] = d.data(); });
     st[target] = o;
-    if (target === 'settings') { st.city = st.settings.system?.city || ''; if (st.city) $('#city').textContent = st.city + ' · ES 3808-1:2014'; }
+    if (target === 'settings') { st.city = st.settings.system?.city || ''; setBrand(); }
     if (!snap.metadata.fromCache && ++got >= 3) { clearTimeout(timer); setConn(st.canWrite ? 'Shared database · live' : 'Shared database · view only', 'ok'); }
     st.ready = true; if (!isTyping()) render();
   }, e => { clearTimeout(timer); setConn('Database error: ' + (e.code || 'unavailable'), 'err'); st.ready = true; render(); });
@@ -177,7 +179,7 @@ function render() {
   const v = st.view, cur = v === 'hotel' ? 'hotels' : v;
   const below = st.ready ? rows().filter(r => r.ev && r.ev.verdict === 'below').length : 0;
   $('#menu').innerHTML = MENU.map(([k, l, ic]) => `<a href="#${k}" data-label="${l}" aria-current="${k === cur ? 'page' : 'false'}">${I(ic)}<span>${l}</span>${k === 'dashboard' && below ? `<em class="badge" title="Hotels below their rating">${below}</em>` : ''}</a>`).join('');
-  const [cr, ti] = TITLES[v]; $('#crumb').textContent = (st.city ? st.city + ' · ' : '') + cr; $('#title').textContent = ti;
+  const [cr, ti] = TITLES[v]; $('#crumb').textContent = cr; $('#title').textContent = ti;
   if (!st.ready) return;
   TIPS.clear(); tipN = 0; hideTip();
   const app = $('#app');
@@ -465,7 +467,7 @@ function vReport() {
 }
 function reportText(a) {
   const h = hotelFor(a), ev = evalA(a), L = [];
-  L.push(`HOTEL STAR RE-ASSESSMENT – ${S.code}`, `Hotel: ${h.name || ''} (licence ${h.licence || '—'}), ${h.subcity || ''}`, `Assessment date: ${a.date}  Inspector(s): ${a.inspector || ''}  Status: ${a.status}`, '',
+  L.push(`${(st.settings.system?.city || DEF_EN).toUpperCase()} (${st.settings.system?.cityOm || DEF_OM})`, 'Oromia Regional State, Ethiopia', '', `HOTEL STAR RE-ASSESSMENT – ${S.code}`, `Hotel: ${h.name || ''} (licence ${h.licence || '—'}), ${h.subcity || ''}`, `Assessment date: ${a.date}  Inspector(s): ${a.inspector || ''}  Status: ${a.status}`, '',
     `Rating held: ${E.starLabel(ev.current)}   Assessed: ${E.starLabel(ev.achieved)}   Result: ${verdictText(ev.verdict)}`,
     `Section 1: ${fmt(ev.sec.S1.pct)}%   Section 2: ${fmt(ev.sec.S2.pct)}%   Total: ${ev.total.score}/${ev.total.max}`);
   if (ev.cap < ev.pointsStar) L.push(`Compulsory requirements cap the result at ${E.starLabel(ev.cap)}.`);
@@ -526,8 +528,8 @@ function vAdmin() {
         ${st.renWor ? `<form data-form="ren-wor" class="row" style="margin-top:12px;flex-wrap:nowrap"><label class="f grow">Rename woreda<input type="text" id="ren-wor" value="${esc((sel.woredas || []).find(w => w.id === st.renWor)?.name || '')}"></label><button class="btn pri" style="align-self:flex-end">${I('save')}Save</button><button type="button" class="btn" style="align-self:flex-end" data-act="ren-wor-cancel">Cancel</button></form>` : ''}`
         : '<div class="empty" style="padding:30px 10px">' + I('pin') + '<p class="note">Select or add a sub-city to manage its woredas.</p></div>'}</div>
     </div></section>
-  <div class="grid2 even"><section class="card"><header><div class="grow"><h2>System settings</h2><p>Shown in the sidebar and on every page.</p></div></header>
-    <form data-form="sys" class="row" style="flex-wrap:nowrap"><label class="f grow">City / authority name<input type="text" id="sys-city" value="${esc(st.settings.system?.city || st.city || '')}" placeholder="e.g. Bishoftu City Culture and Tourism Office" ${dis()}></label><button class="btn pri" style="align-self:flex-end" ${dis()}>${I('save')}Save</button></form></section>
+  <div class="grid2 even"><section class="card"><header><div class="grow"><h2>System settings</h2><p>Shown in the banner beside the Oromia flag and on copied reports.</p></div></header>
+    <form data-form="sys" class="formgrid" style="grid-template-columns:minmax(0,1fr)"><label class="f">Administration name (English)<input type="text" id="sys-city" value="${esc(st.settings.system?.city || DEF_EN)}" ${dis()}></label><label class="f">Administration name (Afaan Oromo)<input type="text" id="sys-cityom" value="${esc(st.settings.system?.cityOm || DEF_OM)}" lang="om" ${dis()}></label><div><button class="btn pri" ${dis()}>${I('save')}Save</button></div></form></section>
   <section class="card"><header><div class="grow"><h2>Data</h2><p>${window.HSR_BACKEND === 'api' ? 'Download a backup regularly. Restoring replaces all hotels, assessments and settings with the file contents.' : 'Sample records can be removed here.'}</p></div></header>
     <div class="row">${window.HSR_BACKEND === 'api' ? `<a class="btn pri" href="api/export" download>${I('down')}Download backup</a><label class="btn">${I('up')}Restore from backup…<input type="file" id="importFile" accept="application/json,.json" hidden ${dis()}></label>` : ''}
     <button class="btn del" data-act="del-samples" ${samples && !ro() ? '' : 'disabled'}>${I('trash')}${st.confirmSamples ? 'Click again to remove' : 'Remove sample records'} (${samples})</button></div></section></div>
@@ -556,7 +558,7 @@ document.addEventListener('submit', e => {
   if (k === 'ren-wor') { const n = val('ren-wor'), sub = st.selSub; let old = ''; if (!n) return;
     if (woredasOf(sub).some(w => w.toLowerCase() === n.toLowerCase())) { toast('That woreda already exists here'); return; }
     locMut(l => { const w = l.find(x => x.name === sub).woredas.find(x => x.id === st.renWor); old = w.name; w.name = n; }); cascade(h => h.subcity === sub && h.woreda === old, () => ({ woreda: n })); st.renWor = null; render(); toast('Woreda renamed; hotel records updated'); return; }
-  if (k === 'sys') { const n = val('sys-city'); save('settings', 'system', { ...(st.settings.system || {}), city: n, updatedAt: Date.now() }); st.city = n; if (n) $('#city').textContent = n + ' · ES 3808-1:2014'; toast('Settings saved'); render(); }
+  if (k === 'sys') { const n = val('sys-city') || DEF_EN, o = val('sys-cityom') || DEF_OM; save('settings', 'system', { ...(st.settings.system || {}), city: n, cityOm: o, updatedAt: Date.now() }); st.city = n; setBrand(); toast('Settings saved'); render(); }
 });
 
 // ---------- actions ----------

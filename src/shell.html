@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hotel Star Re-Assessment</title>
+<title>Hotel Star Re-Assessment · Bishoftu City Administration</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -51,6 +51,14 @@ aside{position:sticky;top:0;height:100vh;background:linear-gradient(180deg,var(-
 .rail .menu a{justify-content:center;padding:11px}.rail .collapse{justify-content:center}.rail .collapse svg{transform:rotate(180deg)}
 .rail aside{overflow:visible}
 .rail .menu a:hover::after{content:attr(data-label);position:absolute;left:64px;background:var(--ink);color:var(--surf);padding:6px 10px;border-radius:8px;font-size:13px;white-space:nowrap;box-shadow:var(--sh);z-index:50}
+.banner{display:flex;align-items:center;gap:18px;padding:14px clamp(16px,3vw,36px);background:var(--surf)}
+.oflag{width:84px;height:42px;flex:none;border-radius:3px;box-shadow:0 0 0 1px light-dark(rgb(0 0 0/.1),rgb(255 255 255/.28)),0 2px 8px rgb(0 0 0/.2)}.oflag.sm{width:48px;height:24px}
+.bn-names{display:flex;flex-direction:column;line-height:1.2;flex:1}
+.bn-names small{font-size:11.5px;color:var(--mut);letter-spacing:.02em}
+.bn-names b{font:700 clamp(18px,2vw,24px)/1.15 Fraunces,Georgia,serif;margin:2px 0}
+.bn-names span{font-size:14px;color:var(--mut);font-style:italic}
+.bn-sys{text-align:right;line-height:1.25;border-left:1px solid var(--line);padding-left:18px}.bn-sys b{display:block;font-size:15px}.bn-sys small{font-size:12px;color:var(--mut)}
+.tri{height:6px;background:linear-gradient(#e1251b 0 33.3%,#fff 33.3% 66.6%,#111 66.6%);box-shadow:inset 0 0 0 .5px rgb(0 0 0/.12)}
 .content{display:flex;flex-direction:column;min-height:100vh}
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:16px clamp(16px,3vw,36px);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .topbar .crumb{font-size:13px;color:var(--mut)}
@@ -190,6 +198,7 @@ svg.i.big{width:40px;height:40px;color:var(--em)}
 @media(max-width:1100px){.stk thead{display:none}.stk tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stk td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stk td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stk td:empty{display:none}.acts{justify-content:flex-start}}
 @media(max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.summary{grid-template-columns:repeat(3,minmax(0,1fr))}.summary>.row{grid-column:1/-1}.cats{top:84px}}
 @media(max-width:900px){
+.bn-sys{max-width:200px}
 .admgrid{grid-template-columns:minmax(0,1fr)}.admlist{border-right:0;padding-right:0;border-bottom:1px solid var(--line);padding-bottom:16px}
 .shell,.shell.rail{grid-template-columns:minmax(0,1fr);background:none}
 aside,.rail aside{position:fixed;left:0;top:0;bottom:0;width:272px;transform:translateX(-100%);transition:transform .25s ease;box-shadow:0 0 40px rgb(0 0 0/.4);overflow:hidden}
@@ -201,6 +210,7 @@ aside,.rail aside{position:fixed;left:0;top:0;bottom:0;width:272px;transform:tra
 .summary{position:static}
 .hero{grid-template-columns:auto minmax(0,1fr)}.hero .cmp{grid-column:1/-1}}
 @media(max-width:640px){
+.bn-sys{display:none}.banner{gap:12px;padding:12px 16px}.oflag{width:60px;height:30px}.bn-names small{font-size:10.5px}
 .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}
 .hero{grid-template-columns:minmax(0,1fr)}.badge-seal{width:84px;height:84px}
 .topbar h1{font-size:22px}
@@ -210,14 +220,18 @@ table{font-size:13px}}
 <body>
 <div class="shell" id="shell">
 <aside id="side" aria-label="Main menu">
-  <div class="brand"><svg class="seal" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0f9b6c"/><circle cx="24" cy="24" r="17.5" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-dasharray="2 2.4"/><path d="M24 11.5l3.6 7.6 8.3 1-6.1 5.7 1.6 8.2L24 30l-7.4 4 1.6-8.2-6.1-5.7 8.3-1z" fill="#f4d677"/></svg>
-  <div><b>Star Re-Assessment</b><small id="city">ES 3808-1:2014</small></div></div>
+  <div class="brand"><svg class="oflag sm" viewBox="0 0 60 30" role="img" aria-label="Flag of Oromia Regional State"><rect width="60" height="10" fill="#e1251b"/><rect y="10" width="60" height="10" fill="#fff"/><rect y="20" width="60" height="10" fill="#111"/><g transform="translate(30 15)"><rect x="-.9" y="-1.2" width="1.8" height="6.4" rx=".6" fill="#6b4423"/><path d="M0 2.2-3.2 .2M0 1.4 3 -.3" stroke="#6b4423" stroke-width=".9" stroke-linecap="round"/><g fill="#2f8f3a"><ellipse cx="0" cy="-3.6" rx="6.4" ry="3"/><circle cx="-4.6" cy="-1.8" r="2.4"/><circle cx="4.6" cy="-1.8" r="2.4"/><circle cx="-2.2" cy="-5.6" r="2.4"/><circle cx="2.4" cy="-5.6" r="2.4"/><circle cx="0" cy="-1.6" r="2.6"/></g><g fill="#4fb35a"><circle cx="-2.6" cy="-4.4" r="1.3"/><circle cx="2" cy="-4.8" r="1.2"/><circle cx="4.4" cy="-2.4" r="1"/></g></g><rect width="60" height="30" fill="none" stroke="rgb(0 0 0/.18)" stroke-width=".6"/></svg>
+  <div><b>Star Re-Assessment</b><small id="city">Bishoftu · Oromia · Ethiopia</small></div></div>
   <nav class="menu" id="menu"></nav>
   <div class="side-foot"><div class="conn"><i class="dot" id="dot"></i><span id="conn">Connecting…</span></div>
   <button class="collapse" id="collapse" aria-label="Collapse menu"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span>Collapse menu</span></button></div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="content">
+  <header class="banner" aria-label="Bishoftu City Administration"><svg class="oflag" viewBox="0 0 60 30" role="img" aria-label="Flag of Oromia Regional State"><rect width="60" height="10" fill="#e1251b"/><rect y="10" width="60" height="10" fill="#fff"/><rect y="20" width="60" height="10" fill="#111"/><g transform="translate(30 15)"><rect x="-.9" y="-1.2" width="1.8" height="6.4" rx=".6" fill="#6b4423"/><path d="M0 2.2-3.2 .2M0 1.4 3 -.3" stroke="#6b4423" stroke-width=".9" stroke-linecap="round"/><g fill="#2f8f3a"><ellipse cx="0" cy="-3.6" rx="6.4" ry="3"/><circle cx="-4.6" cy="-1.8" r="2.4"/><circle cx="4.6" cy="-1.8" r="2.4"/><circle cx="-2.2" cy="-5.6" r="2.4"/><circle cx="2.4" cy="-5.6" r="2.4"/><circle cx="0" cy="-1.6" r="2.6"/></g><g fill="#4fb35a"><circle cx="-2.6" cy="-4.4" r="1.3"/><circle cx="2" cy="-4.8" r="1.2"/><circle cx="4.4" cy="-2.4" r="1"/></g></g><rect width="60" height="30" fill="none" stroke="rgb(0 0 0/.18)" stroke-width=".6"/></svg>
+    <div class="bn-names"><small>Federal Democratic Republic of Ethiopia · Oromia Regional State</small><b id="bn-en">Bishoftu City Administration</b><span id="bn-om" lang="om">Bulchiinsa Magaalaa Bishooftuu</span></div>
+    <div class="bn-sys"><b>Hotel Star Re-Assessment</b><small>Bishoftu · Oromia · Ethiopia · ES 3808-1:2014</small></div>
+  </header><div class="tri" aria-hidden="true"></div>
   <div class="topbar"><button class="ib hamb" id="hamb" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="grow"><div class="crumb" id="crumb">Hotel inspection</div><h1 id="title">Dashboard</h1></div><div class="row" id="tact"></div></div>
   <main id="app"><p class="note">Loading…</p></main>
