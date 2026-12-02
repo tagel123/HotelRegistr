@@ -1,0 +1,30 @@
+# Render Blueprint: New > Blueprint, pick this repository.
+# Creates the web service and a PostgreSQL database and wires DATABASE_URL.
+# NOTE: plan "free" databases expire 30 days after creation (deleted 14 days later).
+# For real use change the database plan to a paid one, e.g. basic-256mb.
+services:
+  - type: web
+    name: hotel-star-reassessment
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CITY_NAME
+        value: Bishoftu
+      - key: APP_USER
+        value: inspector
+      - key: APP_PASSWORD
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hotel-star-db
+          property: connectionString
+databases:
+  - name: hotel-star-db
+    plan: free
+    databaseName: hotels
+    user: hotels

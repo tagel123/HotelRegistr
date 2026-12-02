@@ -1,0 +1,17 @@
+{
+  "name": "hotel-star-reassessment",
+  "version": "1.0.0",
+  "description": "City-level hotel star re-assessment against ES 3808-1:2014 (Hotels – Rating Requirements and Classification) for Bishoftu",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "node server.js",
+    "test": "node test/test_engine.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

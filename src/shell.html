@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel Star Re-Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a city inspectorate's working tool — exact, calm, official.
+   IDEA: an inspection docket: every hotel a file, every criterion a line you tick on site.
+   PICTURE: the working form itself + a verdict card with two section meters and star threshold ticks.
+   COLOUR and TYPE: white ground, emerald field (#00a86b) for the header and passes, pale pink (#ffd6e0) for gaps, black ink; Schibsted Grotesk.
+   LAYOUT: tab strip of dockets; list → file → form → verdict; stacks to one column under 760px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#e9f5ef);--mut:light-dark(#5b6360,#9bb3a8);--line:light-dark(#e3e7e5,#163a2b);--em:#00a86b;--em-d:light-dark(#007a4e,#3fd69d);--pk:light-dark(#ffd6e0,#4a1f2b);--pk-ink:light-dark(#7a1030,#ffc2d1);--card:light-dark(#f6f8f7,#08221a);--warn:light-dark(#fff1c2,#3b3210)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}h1{font-size:clamp(22px,3vw,30px);font-weight:800}h2{font-size:22px;font-weight:800}h3{font-size:17px;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--em);color:#fff;padding:18px max(4vw,16px) 0}
+.top .row{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.top small{opacity:.9;font-size:13px}
+nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid #ff5c8a;outline-offset:2px}
+main{padding:22px max(4vw,16px) 60px;max-width:1240px;margin:0 auto}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.grow{flex:1}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--ink);background:transparent;border-radius:10px;padding:9px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg)}.btn.em{background:var(--em);border-color:var(--em);color:#fff}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}.btn.del{border-color:#c2184b;color:#c2184b}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],input[type=number],input[type=date],input[type=email],input[type=search],select,textarea{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px;width:100%}
+textarea{min-height:64px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+fieldset{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px 16px;margin:0 0 16px}legend{font-weight:800;padding:0 6px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.p-below{background:var(--pk);color:var(--pk-ink)}.p-above{background:var(--em);color:#fff}.p-same{background:var(--card);border:1px solid var(--line)}.p-draft{background:var(--warn)}
+.stars{color:var(--em-d);letter-spacing:1px;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--card);border-radius:14px;padding:14px 16px}.kpi b{display:block;font-size:clamp(28px,4vw,38px);font-weight:800;line-height:1.1}.kpi span{font-size:14px;color:var(--mut)}
+.kpi.pk{background:var(--pk);color:var(--pk-ink)}.kpi.pk span{color:inherit}.kpi.em{background:var(--em);color:#fff}.kpi.em span{color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.panel{border:1.5px solid var(--line);border-radius:16px;padding:16px}
+.assess{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+.cats{position:sticky;top:10px;display:flex;flex-direction:column;gap:4px}
+.cats button{display:flex;justify-content:space-between;gap:8px;text-align:left;border:0;background:transparent;border-radius:10px;padding:9px 12px;cursor:pointer;min-height:44px;align-items:center}
+.cats button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.cats small{font-variant-numeric:tabular-nums;opacity:.8;white-space:nowrap}
+.cats .sec{font-size:12px;color:var(--mut);margin:10px 12px 2px;font-weight:600}
+.item{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.item.fail{border-color:#c2184b;background:var(--pk)}
+.item header{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:8px}
+.sc{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:10px;cursor:pointer}
+.opt:hover{background:var(--card)}.opt input{margin-top:4px;width:18px;height:18px;flex:none;accent-color:var(--em)}
+.opt .pt{flex:none;min-width:44px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--em-d)}
+.opt.bad .pt{color:#c2184b}
+.plabel{font-size:13px;color:var(--mut);margin:8px 0 2px;font-weight:600}
+.live{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1.5px solid var(--line);padding:10px 0;margin-bottom:16px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px}
+.live b{font-size:17px}
+.meter{margin:12px 0 18px}.meter .lab{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.track{position:relative;height:22px;background:var(--card);border-radius:6px;overflow:visible}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--em);border-radius:6px}
+.tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55}
+.tick span{position:absolute;top:28px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--mut);white-space:nowrap}
+.verdict{border-radius:18px;padding:20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-bottom:20px}
+.verdict.below{background:var(--pk);color:var(--pk-ink)}.verdict.above{background:var(--em);color:#fff}.verdict.same{background:var(--card)}
+.big{font-size:clamp(34px,6vw,56px);font-weight:800;line-height:1;white-space:nowrap}
+.note{font-size:14px;color:var(--mut)}
+.flag{background:var(--warn);border-radius:12px;padding:12px 14px;margin:12px 0}
+.req{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.req .t{flex:1;min-width:220px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 14px;min-height:40px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true].y{background:var(--em);color:#fff}.seg button[aria-pressed=true].n{background:#c2184b;color:#fff}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+.empty{text-align:center;padding:40px 16px;border:2px dashed var(--line);border-radius:18px}
+.hbars .r{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 52px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.hbars .t2{height:14px;background:var(--card);border-radius:4px;position:relative}.hbars .t2 i{position:absolute;inset:0 auto 0 0;background:var(--em);border-radius:4px}
+.mx td,.mx th{text-align:center}.mx td.hl{background:var(--pk);color:var(--pk-ink);font-weight:700}.mx td.up{background:var(--em);color:#fff;font-weight:700}.mx td.eq{font-weight:700}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:760px){.assess,.two{grid-template-columns:minmax(0,1fr)}.cats{position:static;flex-direction:row;overflow-x:auto}.cats .sec{display:none}.cats button{flex:none}.verdict{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.hbars .r{grid-template-columns:minmax(0,1fr) 52px}.hbars .t2{grid-column:1/-1;order:3}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="top"><div class="row"><div><h1>Hotel Star Re-Assessment</h1><small>City-level inspection against ES 3808-1:2014 · Hotels – Rating Requirements and Classification</small></div><small id="conn">Connecting…</small></div>
+<nav id="nav"><a href="#dashboard">City dashboard</a><a href="#hotels">Hotel register</a><a href="#assess">Assessment</a><a href="#report">Result &amp; recommendation</a><a href="#standard">Standard</a></nav></div>
+<main id="app"><p class="note">Loading…</p></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/*__STANDARD__*/
+/*__ENGINE__*/
+/*__APP__*/
+</script>
+</body>
+</html>
