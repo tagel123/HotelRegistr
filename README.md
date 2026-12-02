@@ -16,7 +16,9 @@ of every criterion, regardless of the star the hotel holds today. The system:
    - **below** → what must be improved to keep the current star (missing requirements, points short, criteria to raise);
    - **same** → rating confirmed, plus the path to the next star;
    - **above** → recommend applying for the higher star.
-6. City dashboard: star held vs star assessed, hotels at risk, upgrade candidates, weakest areas.
+6. Administration: create sub-cities and the woredas under each; the hotel form and dashboard
+   filters then offer only the woredas of the chosen sub-city. Renames carry through to hotel records.
+7. City dashboard: star held vs star assessed, hotels at risk, upgrade candidates, weakest areas.
 
 ## Deploy on Render
 
@@ -25,6 +27,8 @@ of every criterion, regardless of the star the hotel holds today. The system:
    - a PostgreSQL database (`hotel-star-db`) and sets `DATABASE_URL`.
 2. When the deploy finishes, open the service → **Environment** and copy the generated
    `APP_PASSWORD`. Sign in with user `inspector` (or the `APP_USER` you set) and that password.
+   Also copy `ADMIN_PASSWORD`: it unlocks the **Administration** page (sub-cities, woredas,
+   settings, restore). If an existing service has no `ADMIN_PASSWORD`, add it there yourself.
 3. Share the URL and password with the inspection team.
 
 > **Database plan.** The blueprint uses Render's *free* PostgreSQL plan, which expires
@@ -40,6 +44,7 @@ of every criterion, regardless of the star the hotel holds today. The system:
 |---|---|
 | `DATABASE_URL` | PostgreSQL connection (set automatically by the blueprint) |
 | `APP_USER` / `APP_PASSWORD` | Sign-in for the whole site (HTTP Basic auth). Required in production. |
+| `ADMIN_PASSWORD` | Unlocks the Administration page and protects area lists, settings and restore. If unset, any signed-in user can change them. |
 | `CITY_NAME` | Shown in the header (default `Bishoftu`) |
 | `PGSSL=disable` | Only for a local PostgreSQL without SSL |
 

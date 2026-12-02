@@ -62,7 +62,7 @@ main{padding:22px clamp(16px,3vw,36px) 64px;max-width:1320px;width:100%}
 .ib.danger:hover{background:var(--bad)}
 .ib[data-tip]:hover::after,.ib[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--surf);font-size:12.5px;font-weight:600;padding:5px 9px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:40}
 .ib:disabled{opacity:.4;pointer-events:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surf);border-radius:12px;padding:9px 16px;min-height:44px;cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s,background .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;flex:none;border:1px solid var(--line);background:var(--surf);border-radius:12px;padding:9px 16px;min-height:44px;cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s,background .15s}
 .btn:hover{transform:translateY(-1px);box-shadow:var(--sh)}
 .btn.pri{background:var(--em);border-color:transparent;color:#fff}.btn.pri:hover{background:var(--em-ink)}
 .btn.dark{background:var(--ink);color:var(--surf);border-color:transparent}
@@ -174,10 +174,23 @@ fieldset{border:0;margin:0 0 18px;padding:0}
 .view{animation:rise .35s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*,.view{animation:none!important;transition:none!important}}
+.admgrid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:22px;align-items:start}
+.admlist{border-right:1px solid var(--line);padding-right:22px}
+.sublist{display:flex;flex-direction:column;gap:4px;max-height:460px;overflow:auto}
+.subitem{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid transparent;background:transparent;border-radius:12px;padding:10px 12px;cursor:pointer;min-height:48px;transition:background .15s,border-color .15s,transform .15s}
+.subitem:hover{background:var(--surf2);transform:translateX(2px)}.subitem small{color:var(--mut);font-size:12px;white-space:nowrap}
+.subitem[aria-selected=true]{background:var(--okbg);border-color:var(--em);color:var(--em-ink);font-weight:600}
+.wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.wchip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;background:var(--surf2);transition:border-color .15s,box-shadow .15s}
+.wchip:hover{border-color:var(--em);box-shadow:var(--sh)}.wchip b{display:block}.wchip small{color:var(--mut);font-size:12px}.wchip .ib{width:36px;height:36px}
+select:disabled{opacity:.55;cursor:not-allowed;background:var(--surf2)}
+svg.i.big{width:40px;height:40px;color:var(--em)}
+.flag.b{display:flex}
 @media(min-width:1101px) and (max-width:1380px){.oc{display:none}}
 @media(max-width:1100px){.stk thead{display:none}.stk tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stk td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stk td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stk td:empty{display:none}.acts{justify-content:flex-start}}
 @media(max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.summary{grid-template-columns:repeat(3,minmax(0,1fr))}.summary>.row{grid-column:1/-1}.cats{top:84px}}
 @media(max-width:900px){
+.admgrid{grid-template-columns:minmax(0,1fr)}.admlist{border-right:0;padding-right:0;border-bottom:1px solid var(--line);padding-bottom:16px}
 .shell,.shell.rail{grid-template-columns:minmax(0,1fr);background:none}
 aside,.rail aside{position:fixed;left:0;top:0;bottom:0;width:272px;transform:translateX(-100%);transition:transform .25s ease;box-shadow:0 0 40px rgb(0 0 0/.4);overflow:hidden}
 .drawer aside{transform:none}.drawer .scrim{display:block;position:fixed;inset:0;background:rgb(0 0 0/.45);z-index:25}
@@ -827,6 +840,8 @@ const P = {
   alert: '<path d="M12 3 2 20h20z"/><path d="M12 9v5M12 17.5v.5"/>', arrowUp: '<path d="M12 19V5M5 12l7-7 7 7"/>', arrowDown: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
   equal: '<path d="M5 9h14M5 15h14"/>', back: '<path d="M15 6l-6 6 6 6"/>', next: '<path d="M9 6l6 6-6 6"/>', spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', unlock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
+  shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>', pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  cog: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', save: '<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/>',
 };
 const I = (k, c = 'i') => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
@@ -852,24 +867,26 @@ const FAC = [['pool', 'Swimming pool'], ['gym', 'Gym'], ['spa', 'Spa / sauna / s
   ['roomService', 'Room service'], ['dryClean', 'Dry cleaning'], ['airportShuttle', 'Airport shuttle'], ['cctv', 'CCTV'], ['generator', 'Standby generator']];
 
 // ---------- data store ----------
-const st = { hotels: {}, assess: {}, db: null, canWrite: true, ready: false, view: 'dashboard', assessId: null, cat: 'mand', editing: null, q: '', fv: '', f: { sub: '', held: '', verdict: '' }, city: '' };
+const st = { hotels: {}, assess: {}, settings: {}, adminKey: (() => { try { return sessionStorage.getItem('hsr-admin') || ''; } catch (e) { return ''; } })(), adminOk: false, adminRequired: false, selSub: '', db: null, canWrite: true, ready: false, view: 'dashboard', assessId: null, cat: 'mand', editing: null, q: '', fv: '', f: { sub: '', wor: '', held: '', verdict: '' }, city: '' };
 const queues = {};
 const setConn = (t, k) => { $('#conn').textContent = t; $('#dot').className = 'dot ' + (k || ''); };
-function persistLocal() { try { localStorage.setItem('hsr-data', JSON.stringify({ hotels: st.hotels, assess: st.assess })); } catch (e) {} }
+const bucket = col => col === 'hotels' ? st.hotels : col === 'settings' ? st.settings : st.assess;
+function persistLocal() { try { localStorage.setItem('hsr-data', JSON.stringify({ hotels: st.hotels, assess: st.assess, settings: st.settings })); } catch (e) {} }
 async function save(col, id, obj) {
   const key = col + '/' + id;
-  (col === 'hotels' ? st.hotels : st.assess)[id] = obj;
+  bucket(col)[id] = obj;
   if (!st.db) { persistLocal(); return; }
   const prev = queues[key] || Promise.resolve();
   queues[key] = prev.then(() => st.db.collection(col).doc(id).set(JSON.parse(JSON.stringify(obj)))).catch(e => {
-    if (e && e.code === 'invalid_argument') { st.canWrite = false; render(); toast('You have view-only access – changes are not saved.'); }
+    if (e && e.message === '403') { st.adminOk = false; render(); toast('Administrator password needed for this change.'); }
+    else if (e && e.code === 'invalid_argument') { st.canWrite = false; render(); toast('You have view-only access – changes are not saved.'); }
     else if (e && e.code === 'quota_exceeded') toast('Storage is full: ' + (e.message || 'delete old records'));
     else toast('Could not save – will retry on next change.');
   });
   return queues[key];
 }
 async function remove(col, id) {
-  delete (col === 'hotels' ? st.hotels : st.assess)[id];
+  delete bucket(col)[id];
   if (!st.db) { persistLocal(); return; }
   try { await st.db.collection(col).doc(id).delete(); } catch (e) { toast('Delete failed.'); }
 }
@@ -878,40 +895,43 @@ function saveSoon(col, id, obj) { clearTimeout(pending[id]); pending[id] = setTi
 const isTyping = () => { const a = document.activeElement; return a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && /text|number|date|email|search/.test(a.type))); };
 
 async function initApi() {
-  const j = async (url, opt) => { const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opt }); if (!r.ok) throw new Error(r.status); return r.status === 204 ? null : r.json(); };
+  const j = async (url, opt) => { const r = await fetch(url, { headers: { 'Content-Type': 'application/json', ...(st.adminKey ? { 'X-Admin-Key': st.adminKey } : {}) }, ...opt }); if (!r.ok) throw new Error(r.status); return r.status === 204 ? null : r.json(); };
   let rev = -1;
   const pull = async () => {
     try {
       const x = await j('api/rev'); if (x.rev === rev) return;
-      const d = await j('api/state'); rev = d.rev; st.hotels = d.hotels; st.assess = d.assessments;
-      if (d.city) { st.city = d.city; $('#city').textContent = d.city + ' · ES 3808-1:2014'; }
+      const d = await j('api/state'); rev = d.rev; st.hotels = d.hotels; st.assess = d.assessments; st.settings = d.settings || {}; st.adminRequired = !!d.adminRequired; if (!st.adminRequired) st.adminOk = true;
+      st.city = st.settings.system?.city || d.city || ''; if (st.city) $('#city').textContent = st.city + ' · ES 3808-1:2014';
       setConn('Server database · live', 'ok'); st.ready = true; if (!isTyping()) render();
     } catch (e) { setConn('Server not reachable – retrying', 'err'); st.ready = true; render(); }
   };
   st.db = { collection: col => ({ doc: id => ({
     set: obj => j(`api/${col}/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(obj) }),
     delete: () => j(`api/${col}/${encodeURIComponent(id)}`, { method: 'DELETE' }) }) }) };
-  st.pull = pull; await pull(); setInterval(pull, 8000);
+  st.j = j; st.pull = pull; await pull(); setInterval(pull, 8000);
+  if (st.adminKey && st.adminRequired) { try { await j('api/admin/check', { method: 'POST' }); st.adminOk = true; render(); } catch (e) { st.adminKey = ''; } }
 }
 async function initStore() {
   if (window.HSR_BACKEND === 'api') return initApi();
   let db = null;
   try { db = await window.claude?.use?.('db'); } catch (e) { db = null; }
   if (!db) {
-    try { const d = JSON.parse(localStorage.getItem('hsr-data') || '{}'); st.hotels = d.hotels || {}; st.assess = d.assess || {}; } catch (e) {}
+    try { const d = JSON.parse(localStorage.getItem('hsr-data') || '{}'); st.hotels = d.hotels || {}; st.assess = d.assess || {}; st.settings = d.settings || {}; } catch (e) {}
+    st.adminOk = true; st.city = st.settings.system?.city || '';
     setConn('Offline copy in this browser', ''); st.ready = true; render(); return;
   }
-  st.db = db;
+  st.db = db; st.adminOk = true;
   try { const u = await window.claude.use('user'); const w = u ? await u.can('data.write') : null; if (w === false) st.canWrite = false; } catch (e) {}
   let got = 0;
   const timer = setTimeout(() => { setConn('Database not reachable yet', 'err'); st.ready = true; render(); }, 10000);
   const sub = (col, target) => db.collection(col).onSnapshot(snap => {
     const o = {}; snap.docs.forEach(d => { if (d.exists) o[d.id] = d.data(); });
     st[target] = o;
-    if (!snap.metadata.fromCache && ++got >= 2) { clearTimeout(timer); setConn(st.canWrite ? 'Shared database · live' : 'Shared database · view only', 'ok'); }
+    if (target === 'settings') { st.city = st.settings.system?.city || ''; if (st.city) $('#city').textContent = st.city + ' · ES 3808-1:2014'; }
+    if (!snap.metadata.fromCache && ++got >= 3) { clearTimeout(timer); setConn(st.canWrite ? 'Shared database · live' : 'Shared database · view only', 'ok'); }
     st.ready = true; if (!isTyping()) render();
   }, e => { clearTimeout(timer); setConn('Database error: ' + (e.code || 'unavailable'), 'err'); st.ready = true; render(); });
-  sub('hotels', 'hotels'); sub('assessments', 'assess');
+  sub('hotels', 'hotels'); sub('assessments', 'assess'); sub('settings', 'settings');
 }
 
 // ---------- helpers ----------
@@ -924,6 +944,12 @@ const ro = () => !st.canWrite;
 const dis = () => ro() ? 'disabled' : '';
 const rows = () => hotelList().map(h => { const a = latestFinal(h.id); return { h, a, ev: a ? evalA(a) : null, any: assessOf(h.id)[0] }; });
 const verdictOf = r => r.ev ? r.ev.verdict : 'none';
+const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
+const LOC = () => (st.settings.locations?.subcities || []).slice().sort(byName);
+const subNames = () => { const n = new Set(LOC().map(x => x.name)); hotelList().forEach(h => h.subcity && n.add(h.subcity)); return [...n].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })); };
+const woredasOf = sub => { const x = LOC().find(c => c.name === sub); return x ? (x.woredas || []).slice().sort(byName).map(w => w.name) : []; };
+const saveLocs = list => save('settings', 'locations', { subcities: list, updatedAt: Date.now() });
+const woredaOpts = (sub, cur, all = 'Select woreda…') => { const ws = woredasOf(sub); if (cur && !ws.includes(cur)) ws.unshift(cur); return `<option value="">${sub ? (ws.length ? all : 'No woredas under this sub-city') : 'Choose a sub-city first'}</option>` + ws.map(w => `<option ${w === cur ? 'selected' : ''}>${esc(w)}</option>`).join(''); };
 
 // ---------- tooltip layer (all text set with textContent) ----------
 const TIPS = new Map(); let tipN = 0;
@@ -950,8 +976,8 @@ document.addEventListener('focusout', hideTip);
 window.addEventListener('scroll', hideTip, { passive: true });
 
 // ---------- routing & shell ----------
-const MENU = [['dashboard', 'Dashboard', 'dash'], ['hotels', 'Hotel register', 'hotel'], ['assess', 'Assessment', 'clip'], ['report', 'Result', 'award'], ['standard', 'Standard', 'book']];
-const TITLES = { dashboard: ['Overview', 'City dashboard'], hotels: ['Registry', 'Hotel register'], hotel: ['Registry', 'Hotel profile'], assess: ['Inspection', 'Assessment'], report: ['Inspection', 'Result & recommendation'], standard: ['Reference', 'ES 3808-1:2014'] };
+const MENU = [['dashboard', 'Dashboard', 'dash'], ['hotels', 'Hotel register', 'hotel'], ['assess', 'Assessment', 'clip'], ['report', 'Result', 'award'], ['standard', 'Standard', 'book'], ['admin', 'Administration', 'shield']];
+const TITLES = { dashboard: ['Overview', 'City dashboard'], hotels: ['Registry', 'Hotel register'], hotel: ['Registry', 'Hotel profile'], assess: ['Inspection', 'Assessment'], report: ['Inspection', 'Result & recommendation'], standard: ['Reference', 'ES 3808-1:2014'], admin: ['System', 'Administration'] };
 const VIEWS = Object.keys(TITLES);
 const closeDrawer = () => $('#shell').classList.remove('drawer');
 function go(v) { closeDrawer(); if (location.hash !== '#' + v) location.hash = v; else { st.view = v; render(); } }
@@ -970,7 +996,7 @@ function render() {
   if (!st.ready) return;
   TIPS.clear(); tipN = 0; hideTip();
   const app = $('#app');
-  const html = v === 'hotels' ? vHotels() : v === 'hotel' ? vHotel() : v === 'assess' ? vAssess() : v === 'report' ? vReport() : v === 'standard' ? vStandard() : vDash();
+  const html = v === 'hotels' ? vHotels() : v === 'hotel' ? vHotel() : v === 'assess' ? vAssess() : v === 'report' ? vReport() : v === 'standard' ? vStandard() : v === 'admin' ? vAdmin() : vDash();
   $('#tact').innerHTML = topActions(v);
   app.innerHTML = `<div class="view">${html}</div>`;
   drawAll();
@@ -984,7 +1010,7 @@ function topActions(v) {
   if (v === 'dashboard' || v === 'hotels') return `<button class="ib" data-act="new-hotel" data-tip="Register hotel" aria-label="Register hotel" ${dis()}>${I('plus')}</button>`;
   if (v === 'report' && a) return `<button class="ib" data-open-assess="${esc(a.id)}" data-tip="Open assessment" aria-label="Open assessment">${I('clip')}</button><button class="ib" data-act="copy" data-tip="Copy report text" aria-label="Copy report text">${I('copy')}</button>`;
   if (v === 'assess' && a) return `<button class="ib" data-open-report="${esc(a.id)}" data-tip="View result" aria-label="View result">${I('award')}</button>`;
-  if (v === 'standard' && window.HSR_BACKEND === 'api') return `<a class="ib" href="api/export" download data-tip="Download backup" aria-label="Download backup">${I('down')}</a>`;
+  if (v === 'admin' && window.HSR_BACKEND === 'api' && st.adminOk) return `<a class="ib" href="api/export" download data-tip="Download backup" aria-label="Download backup">${I('down')}</a>`;
   return '';
 }
 
@@ -997,7 +1023,7 @@ const VCOL = { below: 'var(--bad)', same: 'var(--neu)', above: 'var(--good)', no
 const VLAB = { below: 'Below rating', same: 'Confirmed', above: 'Eligible for higher', none: 'Not assessed' };
 function dashData() {
   const f = st.f;
-  const all = rows().filter(r => (!f.sub || (r.h.subcity || '') === f.sub) && (f.held === '' || Number(r.h.currentStar || 0) === Number(f.held)));
+  const all = rows().filter(r => (!f.sub || (r.h.subcity || '') === f.sub) && (!f.wor || (r.h.woreda || '') === f.wor) && (f.held === '' || Number(r.h.currentStar || 0) === Number(f.held)));
   const scoped = all.filter(r => !f.verdict || verdictOf(r) === f.verdict);
   return { all, scoped, done: scoped.filter(r => r.ev) };
 }
@@ -1084,15 +1110,16 @@ function vDash() {
   const { all, scoped, done } = dashData(), f = st.f;
   const below = done.filter(r => r.ev.verdict === 'below'), above = done.filter(r => r.ev.verdict === 'above'), remedy = done.filter(r => r.ev.remedy);
   const avg = done.length ? done.reduce((s, r) => s + r.ev.total.pct, 0) / done.length : 0;
-  const subs = [...new Set(hs.map(h => h.subcity).filter(Boolean))].sort();
+  const subs = subNames();
   const kpi = (ic, cls, val, lab, fv, tip) => `<button class="kpi" ${fv ? `data-fv="${fv}" aria-pressed="${f.verdict === fv}"` : 'aria-pressed="false"'} title="${tip}"><span class="ic ${cls}">${I(ic)}</span><b>${val}</b><span>${lab}</span></button>`;
   const catAvg = S.categories.map(c => { const v = done.map(r => r.ev.cats.find(x => x.cat.id === c.id)).filter(x => x && x.max); return { c, pct: v.length ? v.reduce((s, x) => s + x.pct, 0) / v.length : null }; }).filter(x => x.pct !== null).sort((a, b) => a.pct - b.pct);
   const failReq = {}; done.forEach(r => r.ev.reqs.filter(q => q.met === false).forEach(q => failReq[q.text] = (failReq[q.text] || 0) + 1));
   const topReq = Object.entries(failReq).sort((a, b) => b[1] - a[1]).slice(0, 5), mReq = Math.max(1, ...topReq.map(x => x[1]));
-  return `<div class="filters"><label class="f">Sub-city / kebele<select id="f-sub"><option value="">All areas</option>${subs.map(s => `<option ${f.sub === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+  return `<div class="filters"><label class="f">Sub-city<select id="f-sub"><option value="">All sub-cities</option>${subs.map(s => `<option ${f.sub === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+  <label class="f">Woreda<select id="f-wor" ${f.sub ? '' : 'disabled'}>${woredaOpts(f.sub, f.wor, 'All woredas').replace('<option value="">Select woreda…</option>', '<option value="">All woredas</option>')}</select></label>
   <label class="f">Star held<select id="f-held"><option value="">All ratings</option>${DSTARS.map(s => `<option value="${s}" ${f.held !== '' && Number(f.held) === s ? 'selected' : ''}>${s ? sLab(s) : 'Not rated'}</option>`).join('')}</select></label>
   <label class="f">Result<select id="f-verdict"><option value="">All results</option>${['below', 'same', 'above', 'none'].map(k => `<option value="${k}" ${f.verdict === k ? 'selected' : ''}>${VLAB[k]}</option>`).join('')}</select></label>
-  ${f.sub || f.held !== '' || f.verdict ? `<button class="btn" data-act="clear-f">${I('x')}Clear filters</button>` : ''}<span class="grow"></span><span class="note">${scoped.length} of ${hs.length} hotels in view</span></div>
+  ${f.sub || f.wor || f.held !== '' || f.verdict ? `<button class="btn" data-act="clear-f">${I('x')}Clear filters</button>` : ''}<span class="grow"></span><span class="note">${scoped.length} of ${hs.length} hotels in view</span></div>
   <div class="kpis">${kpi('hotel', 'h', all.length, 'Hotels in selection', '', 'All registered hotels in the current filter')}${kpi('clip', '', done.length, `Assessed · avg ${Math.round(avg)}%`, '', 'Hotels with a final assessment')}${kpi('arrowDown', 'b', below.length, 'Below current star', 'below', 'Click to show only these')}
   ${kpi('arrowUp', '', above.length, 'Eligible for higher star', 'above', 'Click to show only these')}${kpi('clock', 'g', remedy.length, 'In 3-month remedy', '', 'Hotels with an unacceptable criterion')}${kpi('alert', 'g', all.filter(r => !r.ev).length, 'Not yet assessed', 'none', 'Click to show only these')}</div>
   <div class="grid2"><section class="card"><header><div class="grow"><h2>Star held vs star assessed</h2><p>Hotels per rating today and per rating the assessments support.</p></div></header>
@@ -1133,12 +1160,21 @@ function vHotels() {
   <span class="grow"></span><button class="btn pri" data-act="new-hotel" ${dis()}>${I('plus')}Register hotel</button></div>
   <section class="card tcard">${hotelTable(list)}</section>`;
 }
+function areaFields(h) {
+  const subs = LOC().map(x => x.name);
+  if (!subs.length) return `<label class="f">Sub-city<input type="text" name="subcity" value="${esc(h.subcity || '')}" ${dis()}></label><label class="f">Woreda<input type="text" name="woreda" value="${esc(h.woreda || '')}" ${dis()}></label>
+    <p class="note" style="grid-column:1/-1;margin:-4px 0 0">${I('pin')} Add sub-cities and woredas under <a href="#admin">Administration</a> to choose them from a list.</p>`;
+  if (h.subcity && !subs.includes(h.subcity)) subs.unshift(h.subcity);
+  const wd = !h.subcity || !woredasOf(h.subcity).length && !h.woreda;
+  return `<label class="f">Sub-city *<select name="subcity" id="h-sub" required ${dis()}><option value="">Select sub-city…</option>${subs.map(x => `<option value="${esc(x)}" ${x === h.subcity ? 'selected' : ''}>${esc(x)}${LOC().some(c => c.name === x) ? '' : ' (not in list)'}</option>`).join('')}</select></label>
+  <label class="f">Woreda<select name="woreda" id="h-wor" ${wd || ro() ? 'disabled' : ''}>${woredaOpts(h.subcity, h.woreda)}</select></label>`;
+}
 function vHotel() {
   const h = st.editing || {};
   const inp = (k, lab, type = 'text', extra = '') => `<label class="f">${lab}<input type="${type}" name="${k}" value="${esc(h[k] ?? '')}" ${extra} ${dis()}></label>`;
   const hist = h.id ? assessOf(h.id) : [];
   return `<form id="hform"><div class="filters"><button type="button" class="btn" data-act="back-hotels">${I('back')}Register</button><span class="grow"></span>${h.id ? `<button type="button" class="btn" data-assess="${esc(h.id)}" ${dis()}>${I('play')}Assess</button>` : ''}<button class="btn pri" ${dis()}>${I('save')}Save hotel</button></div>
-  <div class="grid2 even" style="margin-top:0"><section class="card"><header><div class="grow"><h2>Identity and licence</h2></div></header><div class="formgrid">${inp('name', 'Hotel name *', 'text', 'required')}${inp('licence', 'Licence / registration no.')}${inp('subcity', 'Sub-city / kebele')}${inp('woreda', 'Woreda / zone')}${inp('address', 'Address / location')}${inp('phone', 'Phone')}${inp('email', 'Email', 'email')}${inp('owner', 'Owner / company')}${inp('gm', 'General manager')}</div></section>
+  <div class="grid2 even" style="margin-top:0"><section class="card"><header><div class="grow"><h2>Identity and licence</h2></div></header><div class="formgrid">${inp('name', 'Hotel name *', 'text', 'required')}${inp('licence', 'Licence / registration no.')}${areaFields(h)}${inp('address', 'Address / location')}${inp('phone', 'Phone')}${inp('email', 'Email', 'email')}${inp('owner', 'Owner / company')}${inp('gm', 'General manager')}</div></section>
   <section class="card"><header><div class="grow"><h2>Rating held today</h2><p>Scoring ignores this; the result is compared with it at the end.</p></div></header>
   <div class="chipset" role="radiogroup" aria-label="Current star">${DSTARS.map(s => `<label class="chip"><input type="radio" name="currentStar" value="${s}" ${Number(h.currentStar || 0) === s ? 'checked' : ''} ${dis()}>${s ? `<span class="stars">${'★'.repeat(Math.min(5, s))}</span>${s >= 6 ? ' Deluxe' : ''}` : 'Not rated'}</label>`).join('')}</div>
   <div class="formgrid" style="margin-top:14px">${inp('awarded', 'Date awarded', 'date')}${inp('certNo', 'Rating certificate no.')}</div></section></div>
@@ -1272,10 +1308,71 @@ function vStandard() {
   <section class="card"><header><div class="grow"><h2>Maximum points by category</h2><p>Achievable maximum used here, with the printed subtotal after the slash.</p></div></header>
   ${mx.map(({ c, m }) => { const k = tipKey(c.name, [['Used maximum', String(m), c.section === 'S1' ? 'var(--held)' : 'var(--as)'], ['Printed subtotal', String(c.docMax)]]); return `<div class="mark" tabindex="0" data-t="${k}" style="display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:4px 10px;margin:8px 0;font-size:14px"><span>${c.no}. ${esc(c.name)}</span><b style="text-align:right">${m} <span class="note">/${c.docMax}</span></b><div class="mini" style="grid-column:1/-1;margin:0"><i data-w="${(100 * m / top).toFixed(1)}" style="width:0;background:${c.section === 'S1' ? 'var(--held)' : 'var(--as)'}"></i></div></div>`; }).join('')}
   <div class="legend"><span><i style="background:var(--held)"></i>Section 1</span><span><i style="background:var(--as)"></i>Section 2</span></div></section></div>
-  ${window.HSR_BACKEND === 'api' ? `<section class="card" style="margin-top:18px"><header><div class="grow"><h2>Backup and restore</h2><p>Download a copy of every hotel and assessment regularly. Restoring replaces all current data with the file's contents.</p></div></header>
-  <div class="row"><a class="btn pri" href="api/export" download>${I('down')}Download backup (.json)</a><label class="btn">${I('up')}Restore from backup…<input type="file" id="importFile" accept="application/json,.json" hidden ${dis()}></label></div></section>` : ''}
   <section class="card tcard" style="margin-top:18px"><header><h2>Compulsory requirements by star</h2></header><div class="scroll"><table class="stk"><thead><tr><th>Area</th><th>Requirement</th>${[1, 2, 3, 4, 5].map(s => `<th class="n">${s}★</th>`).join('')}</tr></thead><tbody>${S.mandatory.map(r => `<tr><td>${esc(r.cat)}</td><td>${esc(r.text)}</td>${[1, 2, 3, 4, 5].map(s => `<td class="n" style="color:var(--em)">${r.stars.includes(s) ? I('check') : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
 }
+
+// ---------- administration ----------
+function vAdmin() {
+  if (window.HSR_BACKEND === 'api' && st.adminRequired && !st.adminOk) return `<section class="card empty" style="max-width:520px;margin:20px auto">${I('lock', 'i big')}<h2 style="margin-top:8px">Administrator access</h2><p class="note">Enter the administrator password to manage sub-cities, woredas, settings and data.</p>
+    <form data-form="unlock" class="row" style="justify-content:center;margin-top:12px"><input type="password" id="adm-key" placeholder="Administrator password" autocomplete="current-password" style="max-width:280px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;font-size:16px;background:var(--surf)"><button class="btn pri">${I('unlock')}Unlock</button></form></section>`;
+  const locs = LOC(), hs = hotelList(), A = Object.values(st.assess);
+  const hotelsIn = (sub, wor) => hs.filter(h => h.subcity === sub && (wor === undefined || h.woreda === wor)).length;
+  if (!locs.some(c => c.name === st.selSub)) st.selSub = locs[0]?.name || '';
+  const sel = locs.find(c => c.name === st.selSub);
+  const unknown = [...new Set(hs.map(h => h.subcity).filter(x => x && !locs.some(c => c.name === x)))];
+  const unknownW = hs.filter(h => h.subcity && h.woreda && locs.some(c => c.name === h.subcity) && !woredasOf(h.subcity).includes(h.woreda)).length;
+  const samples = hs.filter(h => /^sample:/i.test(h.name || '') || /^SAMPLE-/i.test(h.licence || '')).length;
+  const wCount = locs.reduce((n, c) => n + (c.woredas || []).length, 0);
+  const kpi = (ic, cls, v, l) => `<div class="kpi" style="cursor:default"><span class="ic ${cls}">${I(ic)}</span><b>${v}</b><span>${l}</span></div>`;
+  return `<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${kpi('pin', 'h', locs.length, 'Sub-cities')}${kpi('pin', '', wCount, 'Woredas')}${kpi('hotel', 'h', hs.length, 'Hotels registered')}${kpi('clip', '', A.filter(a => a.status === 'final').length, 'Final assessments')}${kpi('edit', 'g', A.filter(a => a.status !== 'final').length, 'Drafts in progress')}</div>
+  <section class="card" style="margin-top:18px"><header><div class="grow"><h2>Sub-cities and woredas</h2><p>Create the sub-cities, then the woredas under each one. These lists drive the hotel form and the dashboard filters.</p></div>
+    ${unknown.length || unknownW ? `<button class="btn" data-act="adm-import">${I('down')}Add ${unknown.length ? unknown.length + ' sub-cit' + (unknown.length > 1 ? 'ies' : 'y') : ''}${unknown.length && unknownW ? ' and ' : ''}${unknownW ? 'woredas' : ''} from hotel records</button>` : ''}</header>
+    <div class="admgrid">
+      <div class="admlist"><form data-form="add-sub" class="row" style="flex-wrap:nowrap;margin-bottom:10px"><input type="text" id="new-sub" placeholder="New sub-city name" aria-label="New sub-city name" ${dis()}><button class="ib" data-tip="Add sub-city" aria-label="Add sub-city" ${dis()}>${I('plus')}</button></form>
+        ${locs.length ? `<div class="sublist" role="listbox" aria-label="Sub-cities">${locs.map(c => `<button class="subitem" role="option" aria-selected="${c.name === st.selSub}" data-sel-sub="${esc(c.name)}">${I('pin')}<span class="grow">${esc(c.name)}</span><small>${(c.woredas || []).length} woreda${(c.woredas || []).length === 1 ? '' : 's'} · ${hotelsIn(c.name)} hotel${hotelsIn(c.name) === 1 ? '' : 's'}</small></button>`).join('')}</div>` : '<p class="note">No sub-cities yet. Add the first one above.</p>'}
+      </div>
+      <div class="admdetail">${sel ? `<form data-form="ren-sub" class="row" style="flex-wrap:nowrap"><label class="f grow">Sub-city name<input type="text" id="ren-sub" value="${esc(sel.name)}" ${dis()}></label><button class="ib" style="align-self:flex-end" data-tip="Save name" aria-label="Save sub-city name" ${dis()}>${I('save')}</button>
+          <button type="button" class="ib danger" style="align-self:flex-end" data-act="del-sub" data-tip="${hotelsIn(sel.name) ? 'Has hotels – cannot delete' : st.confirmSub === sel.name ? 'Click again to delete' : 'Delete sub-city'}" aria-label="Delete sub-city" ${hotelsIn(sel.name) || ro() ? 'disabled' : ''}>${I('trash')}</button></form>
+        ${st.confirmSub === sel.name ? `<p class="flag b" style="margin-top:10px">${I('alert')}<span>Click the bin again to delete <b>${esc(sel.name)}</b> and its ${(sel.woredas || []).length} woredas.</span></p>` : ''}
+        <h3 style="margin:18px 0 8px">Woredas in ${esc(sel.name)}</h3>
+        <form data-form="add-wor" class="row" style="flex-wrap:nowrap;margin-bottom:12px"><input type="text" id="new-wor" placeholder="New woreda, e.g. 01" aria-label="New woreda name" ${dis()}><button class="btn pri" ${dis()}>${I('plus')}Add woreda</button></form>
+        ${(sel.woredas || []).length ? `<div class="wlist">${(sel.woredas || []).slice().sort(byName).map(w => { const n = hotelsIn(sel.name, w.name); return `<div class="wchip"><span class="grow"><b>${esc(w.name)}</b><small>${n} hotel${n === 1 ? '' : 's'}</small></span>
+          <button class="ib" data-ren-wor="${esc(w.id)}" data-tip="Rename" aria-label="Rename woreda ${esc(w.name)}" ${dis()}>${I('edit')}</button><button class="ib danger" data-del-wor="${esc(w.id)}" data-tip="${n ? 'Has hotels – cannot delete' : 'Delete woreda'}" aria-label="Delete woreda ${esc(w.name)}" ${n || ro() ? 'disabled' : ''}>${I('trash')}</button></div>`; }).join('')}</div>` : '<p class="note">No woredas yet in this sub-city.</p>'}
+        ${st.renWor ? `<form data-form="ren-wor" class="row" style="margin-top:12px;flex-wrap:nowrap"><label class="f grow">Rename woreda<input type="text" id="ren-wor" value="${esc((sel.woredas || []).find(w => w.id === st.renWor)?.name || '')}"></label><button class="btn pri" style="align-self:flex-end">${I('save')}Save</button><button type="button" class="btn" style="align-self:flex-end" data-act="ren-wor-cancel">Cancel</button></form>` : ''}`
+        : '<div class="empty" style="padding:30px 10px">' + I('pin') + '<p class="note">Select or add a sub-city to manage its woredas.</p></div>'}</div>
+    </div></section>
+  <div class="grid2 even"><section class="card"><header><div class="grow"><h2>System settings</h2><p>Shown in the sidebar and on every page.</p></div></header>
+    <form data-form="sys" class="row" style="flex-wrap:nowrap"><label class="f grow">City / authority name<input type="text" id="sys-city" value="${esc(st.settings.system?.city || st.city || '')}" placeholder="e.g. Bishoftu City Culture and Tourism Office" ${dis()}></label><button class="btn pri" style="align-self:flex-end" ${dis()}>${I('save')}Save</button></form></section>
+  <section class="card"><header><div class="grow"><h2>Data</h2><p>${window.HSR_BACKEND === 'api' ? 'Download a backup regularly. Restoring replaces all hotels, assessments and settings with the file contents.' : 'Sample records can be removed here.'}</p></div></header>
+    <div class="row">${window.HSR_BACKEND === 'api' ? `<a class="btn pri" href="api/export" download>${I('down')}Download backup</a><label class="btn">${I('up')}Restore from backup…<input type="file" id="importFile" accept="application/json,.json" hidden ${dis()}></label>` : ''}
+    <button class="btn del" data-act="del-samples" ${samples && !ro() ? '' : 'disabled'}>${I('trash')}${st.confirmSamples ? 'Click again to remove' : 'Remove sample records'} (${samples})</button></div></section></div>
+  <section class="card" style="margin-top:18px"><header><div class="grow"><h2>Access</h2></div>${window.HSR_BACKEND === 'api' && st.adminRequired ? `<button class="btn" data-act="adm-lock">${I('lock')}Lock administration</button>` : ''}</header>
+    <ul class="checks">${window.HSR_BACKEND === 'api' ? `<li><span class="ok">${I('check')}</span><span>Everyone signs in with the site user name and password (<b>APP_USER</b> / <b>APP_PASSWORD</b> in the Render dashboard → Environment).</span></li>
+    <li><span class="${st.adminRequired ? 'ok' : 'q'}">${I(st.adminRequired ? 'check' : 'alert')}</span><span>${st.adminRequired ? 'Area lists, settings and restore need the separate administrator password (<b>ADMIN_PASSWORD</b>).' : 'No ADMIN_PASSWORD is set, so every signed-in user can change area lists and settings. Add ADMIN_PASSWORD in Render to restrict this.'}</span></li>
+    <li><span class="ok">${I('check')}</span><span>To change either password, edit it in Render and redeploy; share the new one with your team.</span></li>`
+    : `<li><span class="ok">${I('check')}</span><span>Who can view or edit is set from this page's Share menu. Contributors and above can change data.</span></li>`}</ul></section>`;
+}
+function locMut(fn) { const list = JSON.parse(JSON.stringify(st.settings.locations?.subcities || [])); const r = fn(list); if (r === false) return; saveLocs(list); render(); }
+function cascade(match, patch) { hotelList().filter(match).forEach(h => { const { id, ...doc } = h; save('hotels', id, { ...doc, ...patch(doc), updatedAt: Date.now() }); }); }
+document.addEventListener('submit', e => {
+  const k = e.target.dataset?.form; if (!k) return; e.preventDefault();
+  const val = id => ($('#' + id)?.value || '').trim();
+  if (k === 'unlock') {
+    st.adminKey = val('adm-key');
+    st.j('api/admin/check', { method: 'POST' }).then(() => { st.adminOk = true; try { sessionStorage.setItem('hsr-admin', st.adminKey); } catch (x) {} toast('Administration unlocked'); render(); }, () => { st.adminKey = ''; toast('Wrong administrator password'); });
+    return;
+  }
+  if (k === 'add-sub') { const n = val('new-sub'); if (!n) return; if (LOC().some(c => c.name.toLowerCase() === n.toLowerCase())) { toast('That sub-city already exists'); return; }
+    st.selSub = n; locMut(l => { l.push({ id: uid('s'), name: n, woredas: [] }); }); toast(`Sub-city “${n}” added – now add its woredas`); setTimeout(() => $('#new-wor')?.focus(), 50); return; }
+  if (k === 'ren-sub') { const n = val('ren-sub'), old = st.selSub; if (!n || n === old) return; if (LOC().some(c => c.name.toLowerCase() === n.toLowerCase())) { toast('That name is already used'); return; }
+    locMut(l => { l.find(c => c.name === old).name = n; }); cascade(h => h.subcity === old, () => ({ subcity: n })); st.selSub = n; toast('Sub-city renamed; hotel records updated'); return; }
+  if (k === 'add-wor') { const n = val('new-wor'); if (!n) return; if (woredasOf(st.selSub).some(w => w.toLowerCase() === n.toLowerCase())) { toast('That woreda already exists here'); return; }
+    locMut(l => { const c = l.find(x => x.name === st.selSub); (c.woredas = c.woredas || []).push({ id: uid('w'), name: n }); }); toast(`Woreda “${n}” added to ${st.selSub}`); setTimeout(() => $('#new-wor')?.focus(), 50); return; }
+  if (k === 'ren-wor') { const n = val('ren-wor'), sub = st.selSub; let old = ''; if (!n) return;
+    if (woredasOf(sub).some(w => w.toLowerCase() === n.toLowerCase())) { toast('That woreda already exists here'); return; }
+    locMut(l => { const w = l.find(x => x.name === sub).woredas.find(x => x.id === st.renWor); old = w.name; w.name = n; }); cascade(h => h.subcity === sub && h.woreda === old, () => ({ woreda: n })); st.renWor = null; render(); toast('Woreda renamed; hotel records updated'); return; }
+  if (k === 'sys') { const n = val('sys-city'); save('settings', 'system', { ...(st.settings.system || {}), city: n, updatedAt: Date.now() }); st.city = n; if (n) $('#city').textContent = n + ' · ES 3808-1:2014'; toast('Settings saved'); render(); }
+});
 
 // ---------- actions ----------
 function newAssessment(hid) {
@@ -1306,11 +1403,19 @@ document.addEventListener('click', e => {
   if (d.cat) { visitCat(d.cat); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (d.fv !== undefined && st.view === 'dashboard') { st.f.verdict = st.f.verdict === d.fv ? '' : d.fv; render(); return; }
   if (d.mand) { const a = curAssess(); if (!a) return; a.mand = { ...(a.mand || {}), [d.mand]: d.v === '1' }; saveA(a); const y = scrollY; render(); scrollTo(0, y); return; }
+  if (d.selSub !== undefined) { st.selSub = d.selSub; st.renWor = null; st.confirmSub = null; render(); return; }
+  if (d.renWor) { st.renWor = d.renWor; render(); $('#ren-wor')?.focus(); return; }
+  if (d.delWor) { locMut(l => { const c = l.find(x => x.name === st.selSub); c.woredas = c.woredas.filter(w => w.id !== d.delWor); }); toast('Woreda deleted'); return; }
   const act = d.act;
+  if (act === 'del-sub') { if (st.confirmSub !== st.selSub) { st.confirmSub = st.selSub; render(); return; } const n = st.selSub; st.confirmSub = null; locMut(l => { l.splice(l.findIndex(c => c.name === n), 1); }); st.selSub = ''; toast(`Sub-city “${n}” deleted`); return; }
+  if (act === 'ren-wor-cancel') { st.renWor = null; render(); return; }
+  if (act === 'adm-lock') { st.adminOk = false; st.adminKey = ''; try { sessionStorage.removeItem('hsr-admin'); } catch (x) {} render(); return; }
+  if (act === 'adm-import') { locMut(l => { hotelList().forEach(h => { if (!h.subcity) return; let c = l.find(x => x.name === h.subcity); if (!c) { c = { id: uid('s'), name: h.subcity, woredas: [] }; l.push(c); } if (h.woreda && !c.woredas.some(w => w.name === h.woreda)) c.woredas.push({ id: uid('w'), name: h.woreda }); }); }); toast('Areas added from hotel records'); return; }
+  if (act === 'del-samples') { if (!st.confirmSamples) { st.confirmSamples = true; render(); return; } st.confirmSamples = false; hotelList().filter(h => /^sample:/i.test(h.name || '') || /^SAMPLE-/i.test(h.licence || '')).forEach(h => { assessOf(h.id).forEach(a => remove('assessments', a.id)); remove('hotels', h.id); }); toast('Sample records removed'); render(); return; }
   if (act === 'new-hotel') { st.editing = {}; go('hotel'); }
   else if (act === 'sample') sample();
   else if (act === 'back-hotels') go('hotels');
-  else if (act === 'clear-f') { st.f = { sub: '', held: '', verdict: '' }; render(); }
+  else if (act === 'clear-f') { st.f = { sub: '', wor: '', held: '', verdict: '' }; render(); }
   else if (act === 'heat-all') { st.heatAll = !st.heatAll; render(); }
   else if (act === 'del-hotel') {
     if (!st.confirmDel) { st.confirmDel = true; render(); return; }
@@ -1332,10 +1437,12 @@ document.addEventListener('change', e => {
   const t = e.target, a = curAssess();
   if (t.id === 'importFile' && t.files[0]) {
     t.files[0].text().then(txt => { const dd = JSON.parse(txt); if (!dd.hotels || !dd.assessments) throw new Error('not a backup');
-      return fetch('api/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hotels: dd.hotels, assessments: dd.assessments }) }).then(r => { if (!r.ok) throw new Error(r.status); }); })
+      return fetch('api/import', { method: 'POST', body: JSON.stringify({ hotels: dd.hotels, assessments: dd.assessments, settings: dd.settings || {} }), headers: { 'Content-Type': 'application/json', ...(st.adminKey ? { 'X-Admin-Key': st.adminKey } : {}) } }).then(r => { if (!r.ok) throw new Error(r.status); }); })
       .then(() => { toast('Backup restored'); st.pull && st.pull(); }, () => toast('That file is not a valid backup')); t.value = ''; return;
   }
-  if (t.id === 'f-sub' || t.id === 'f-held' || t.id === 'f-verdict') { st.f[t.id.slice(2)] = t.value; render(); return; }
+  if (t.id === 'f-sub' || t.id === 'f-wor' || t.id === 'f-held' || t.id === 'f-verdict') { st.f[t.id.slice(2)] = t.value; if (t.id === 'f-sub') st.f.wor = ''; render(); return; }
+  if (t.id === 'h-sub') { const w = $('#h-wor'); w.innerHTML = woredaOpts(t.value, ''); w.disabled = !t.value || !woredasOf(t.value).length; if (!w.disabled) w.focus(); return; }
+  if (t.id === 'adm-sub-pick') { st.selSub = t.value; render(); return; }
   if (t.name === 'fv') { st.fv = t.value; render(); return; }
   if (t.dataset.it && a) {
     const ans = a.answers = a.answers || {}; const o = ans[t.dataset.it] = { ...(ans[t.dataset.it] || {}) };

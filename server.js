@@ -10,7 +10,8 @@ const PORT = process.env.PORT || 3000;
 const CITY = process.env.CITY_NAME || 'Bishoftu';
 const USER = process.env.APP_USER || 'inspector';
 const PASS = process.env.APP_PASSWORD || '';
-const COLS = new Set(['hotels', 'assessments']);
+const ADMIN = process.env.ADMIN_PASSWORD || '';
+const COLS = new Set(['hotels', 'assessments', 'settings']);
 const ID_RE = /^[A-Za-z0-9_\-.:@+~]{1,120}$/;
 
 // ---------- storage ----------
@@ -27,7 +28,7 @@ if (process.env.DATABASE_URL) {
     async rev() { return Number((await pool.query(`SELECT v FROM meta WHERE k='rev'`)).rows[0].v); },
     async bump(client = pool) { await client.query(`UPDATE meta SET v = v + 1 WHERE k='rev'`); },
     async all() {
-      const out = { hotels: {}, assessments: {} };
+      const out = { hotels: {}, assessments: {}, settings: {} };
       for (const r of (await pool.query(`SELECT col, id, data FROM docs`)).rows) out[r.col][r.id] = r.data;
       return out;
     },
@@ -48,15 +49,15 @@ if (process.env.DATABASE_URL) {
   };
 } else {
   const file = process.env.DATA_FILE || path.join(__dirname, 'data', 'store.json');
-  let mem = { rev: 0, hotels: {}, assessments: {} };
+  let mem = { rev: 0, hotels: {}, assessments: {}, settings: {} };
   const flush = () => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file + '.tmp', JSON.stringify(mem)); fs.renameSync(file + '.tmp', file); };
   store = {
     async init() { try { mem = { ...mem, ...JSON.parse(fs.readFileSync(file, 'utf8')) }; } catch (e) {} console.warn('DATABASE_URL not set – using local file ' + file + ' (not for production: Render\'s disk is wiped on restart).'); },
     async rev() { return mem.rev; },
-    async all() { return { hotels: mem.hotels, assessments: mem.assessments }; },
-    async put(col, id, data) { mem[col][id] = data; mem.rev++; flush(); },
-    async del(col, id) { delete mem[col][id]; mem.rev++; flush(); },
-    async replaceAll(data) { mem = { rev: mem.rev + 1, hotels: data.hotels || {}, assessments: data.assessments || {} }; flush(); },
+    async all() { return { hotels: mem.hotels, assessments: mem.assessments, settings: mem.settings || {} }; },
+    async put(col, id, data) { (mem[col] = mem[col] || {})[id] = data; mem.rev++; flush(); },
+    async del(col, id) { if (mem[col]) delete mem[col][id]; mem.rev++; flush(); },
+    async replaceAll(data) { mem = { rev: mem.rev + 1, hotels: data.hotels || {}, assessments: data.assessments || {}, settings: data.settings || {} }; flush(); },
   };
 }
 
@@ -82,27 +83,34 @@ app.use((req, res, next) => {
 app.use((req, res, next) => { res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'same-origin' }); next(); });
 app.use(express.json({ limit: '5mb' }));
 
+// Administrator actions (area lists, settings, restore) need ADMIN_PASSWORD when it is set.
+const isAdmin = req => !ADMIN || safeEq(String(req.headers['x-admin-key'] || ''), ADMIN);
+const needAdmin = (req, res, next) => isAdmin(req) ? next() : res.status(403).json({ error: 'admin_required' });
+app.post('/api/admin/check', (req, res) => isAdmin(req) ? res.json({ ok: true }) : res.status(403).json({ error: 'admin_required' }));
 const wrap = fn => (req, res) => fn(req, res).catch(e => { console.error(e); res.status(500).json({ error: 'server_error' }); });
 app.get('/api/rev', wrap(async (req, res) => res.json({ rev: await store.rev() })));
-app.get('/api/state', wrap(async (req, res) => res.json({ rev: await store.rev(), city: CITY, ...(await store.all()) })));
+app.get('/api/state', wrap(async (req, res) => res.json({ rev: await store.rev(), city: CITY, adminRequired: !!ADMIN, ...(await store.all()) })));
 app.get('/api/export', wrap(async (req, res) => {
   res.set('Content-Disposition', `attachment; filename="hotel-assessments-${new Date().toISOString().slice(0, 10)}.json"`);
   res.json({ exportedAt: new Date().toISOString(), standard: 'ES 3808-1:2014', ...(await store.all()) });
 }));
-app.post('/api/import', wrap(async (req, res) => {
+app.post('/api/import', needAdmin, wrap(async (req, res) => {
   const d = req.body || {};
   if (typeof d.hotels !== 'object' || typeof d.assessments !== 'object') return res.status(400).json({ error: 'expected { hotels, assessments }' });
+  d.settings = d.settings && typeof d.settings === 'object' ? d.settings : {};
   for (const col of COLS) for (const [id, v] of Object.entries(d[col])) if (!ID_RE.test(id) || typeof v !== 'object' || Array.isArray(v) || v === null) return res.status(400).json({ error: 'bad document ' + col + '/' + id });
   await store.replaceAll(d); res.json({ ok: true });
 }));
 app.put('/api/:col/:id', wrap(async (req, res) => {
   const { col, id } = req.params;
+  if (col === 'settings' && !isAdmin(req)) return res.status(403).json({ error: 'admin_required' });
   if (!COLS.has(col) || !ID_RE.test(id)) return res.status(400).json({ error: 'bad path' });
   if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) return res.status(400).json({ error: 'body must be an object' });
   await store.put(col, id, req.body); res.status(204).end();
 }));
 app.delete('/api/:col/:id', wrap(async (req, res) => {
   const { col, id } = req.params;
+  if (col === 'settings' && !isAdmin(req)) return res.status(403).json({ error: 'admin_required' });
   if (!COLS.has(col) || !ID_RE.test(id)) return res.status(400).json({ error: 'bad path' });
   await store.del(col, id); res.status(204).end();
 }));
