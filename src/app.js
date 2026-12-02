@@ -27,7 +27,7 @@ const P = {
   alert: '<path d="M12 3 2 20h20z"/><path d="M12 9v5M12 17.5v.5"/>', arrowUp: '<path d="M12 19V5M5 12l7-7 7 7"/>', arrowDown: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
   equal: '<path d="M5 9h14M5 15h14"/>', back: '<path d="M15 6l-6 6 6 6"/>', next: '<path d="M9 6l6 6-6 6"/>', spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', unlock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
-  shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>', pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>', shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>', pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
   cog: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', save: '<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/>',
 };
@@ -38,9 +38,9 @@ const vPill = v => `<span class="pill p-${v}">${I(VI[v])}${verdictText(v)}</span
 const SEAL = n => `<svg class="badge-seal" viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="sg" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe79a"/><stop offset="1" stop-color="#b8901c"/></radialGradient></defs>
   <g fill="url(#sg)">${Array.from({ length: 24 }, (_, i) => `<circle cx="${(60 + 52 * Math.cos(i * Math.PI / 12)).toFixed(1)}" cy="${(60 + 52 * Math.sin(i * Math.PI / 12)).toFixed(1)}" r="7"/>`).join('')}<circle cx="60" cy="60" r="52"/></g>
   <circle cx="60" cy="60" r="43" fill="none" stroke="#7a5a08" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 3"/>
-  <text x="60" y="${n >= 6 ? 62 : 71}" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="${n ? 34 : 22}" fill="#4a3600">${n >= 6 ? '5★' : n ? n + '★' : 'Basic'}</text>
+  <text x="60" y="${n >= 6 ? 62 : 71}" text-anchor="middle" font-family="Noto Serif,Georgia,serif" font-weight="700" font-size="${n ? 34 : 22}" fill="#4a3600">${n >= 6 ? '5★' : n ? n + '★' : 'Basic'}</text>
   ${n >= 6 ? '<text x="60" y="84" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="1" fill="#4a3600">DELUXE</text>' : ''}</svg>`;
-const LOGO = '<svg class="seal" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0f9b6c"/><circle cx="24" cy="24" r="17.5" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-dasharray="2 2.4"/><path d="M24 11.5l3.6 7.6 8.3 1-6.1 5.7 1.6 8.2L24 30l-7.4 4 1.6-8.2-6.1-5.7 8.3-1z" fill="#f4d677"/></svg>';
+const LOGO = '<svg class="seal" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0d0d0d"/><circle cx="24" cy="24" r="17.5" fill="none" stroke="#c9a227" stroke-width="1.6" stroke-dasharray="2 2.4"/><path d="M24 11.5l3.6 7.6 8.3 1-6.1 5.7 1.6 8.2L24 30l-7.4 4 1.6-8.2-6.1-5.7 8.3-1z" fill="#f4d677"/></svg>';
 
 // ---------- inventory fields ----------
 const INV = [
@@ -54,7 +54,7 @@ const FAC = [['pool', 'Swimming pool'], ['gym', 'Gym'], ['spa', 'Spa / sauna / s
   ['roomService', 'Room service'], ['dryClean', 'Dry cleaning'], ['airportShuttle', 'Airport shuttle'], ['cctv', 'CCTV'], ['generator', 'Standby generator']];
 
 // ---------- data store ----------
-const st = { hotels: {}, assess: {}, settings: {}, adminKey: (() => { try { return sessionStorage.getItem('hsr-admin') || ''; } catch (e) { return ''; } })(), adminOk: false, adminRequired: false, selSub: '', db: null, canWrite: true, ready: false, view: 'dashboard', assessId: null, cat: 'mand', editing: null, q: '', fv: '', f: { sub: '', wor: '', held: '', verdict: '' }, city: '' };
+const st = { hotels: {}, assess: {}, settings: {}, adminKey: (() => { try { return sessionStorage.getItem('hsr-admin') || ''; } catch (e) { return ''; } })(), adminOk: false, adminRequired: false, me: null, selSub: '', db: null, canWrite: true, ready: false, view: 'dashboard', assessId: null, cat: 'mand', editing: null, q: '', fv: '', f: { sub: '', wor: '', held: '', verdict: '' }, city: '' };
 const queues = {};
 const setConn = (t, k) => { $('#conn').textContent = t; $('#dot').className = 'dot ' + (k || ''); };
 const bucket = col => col === 'hotels' ? st.hotels : col === 'settings' ? st.settings : st.assess;
@@ -82,12 +82,12 @@ function saveSoon(col, id, obj) { clearTimeout(pending[id]); pending[id] = setTi
 const isTyping = () => { const a = document.activeElement; return a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && /text|number|date|email|search/.test(a.type))); };
 
 async function initApi() {
-  const j = async (url, opt) => { const r = await fetch(url, { headers: { 'Content-Type': 'application/json', ...(st.adminKey ? { 'X-Admin-Key': st.adminKey } : {}) }, ...opt }); if (!r.ok) throw new Error(r.status); return r.status === 204 ? null : r.json(); };
+  const j = async (url, opt) => { const r = await fetch(url, { headers: { 'Content-Type': 'application/json', ...(st.adminKey ? { 'X-Admin-Key': st.adminKey } : {}) }, ...opt }); if (r.status === 401) { location.href = 'login'; throw new Error('401'); } if (!r.ok) throw new Error(r.status); return r.status === 204 ? null : r.json(); };
   let rev = -1;
   const pull = async () => {
     try {
       const x = await j('api/rev'); if (x.rev === rev) return;
-      const d = await j('api/state'); rev = d.rev; st.hotels = d.hotels; st.assess = d.assessments; st.settings = d.settings || {}; st.adminRequired = !!d.adminRequired; if (!st.adminRequired) st.adminOk = true;
+      const d = await j('api/state'); rev = d.rev; st.hotels = d.hotels; st.assess = d.assessments; st.settings = d.settings || {}; st.adminRequired = !!d.adminRequired; st.me = d.me || null; if (!st.adminRequired || st.me?.role === 'admin') st.adminOk = true;
       st.city = st.settings.system?.city || ''; setBrand();
       setConn('Server database · live', 'ok'); st.ready = true; if (!isTyping()) render();
     } catch (e) { setConn('Server not reachable – retrying', 'err'); st.ready = true; render(); }
@@ -193,6 +193,10 @@ function render() {
   app.querySelectorAll('.fig').forEach(f => obs.observe(f));
 }
 function topActions(v) {
+  const me = window.HSR_BACKEND === 'api' && st.me ? `<span class="me" title="Signed in">${I(st.me.role === 'admin' ? 'shield' : 'clip')}<span><b>${esc(st.me.user)}</b> · ${st.me.role === 'admin' ? 'Administrator' : 'Inspector'}</span><form method="post" action="logout"><button class="ib" data-tip="Sign out" aria-label="Sign out">${I('logout')}</button></form></span>` : '';
+  return actions(v) + me;
+}
+function actions(v) {
   const a = curAssess();
   if (v === 'dashboard' || v === 'hotels') return `<button class="ib" data-act="new-hotel" data-tip="Register hotel" aria-label="Register hotel" ${dis()}>${I('plus')}</button>`;
   if (v === 'report' && a) return `<button class="ib" data-open-assess="${esc(a.id)}" data-tip="Open assessment" aria-label="Open assessment">${I('clip')}</button><button class="ib" data-act="copy" data-tip="Copy report text" aria-label="Copy report text">${I('copy')}</button>`;
@@ -241,7 +245,7 @@ CH.donut = fig => {
     else { const s = a0 + gap, e = a1 - gap, big = e - s > Math.PI ? 1 : 0; d = `M${pt(R, s)}A${R},${R} 0 ${big} 1 ${pt(R, e)}L${pt(r0, e)}A${r0},${r0} 0 ${big} 0 ${pt(r0, s)}z`; }
     g += `<path class="mark ${st.f.verdict === k ? 'hot' : ''}" tabindex="0" role="button" aria-label="Filter: ${VLAB[k]}" data-t="${key}" data-fv="${k}" d="${d}" fill="${VCOL[k]}" fill-rule="evenodd"/>`; a0 = a1;
   });
-  g += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="32" fill="var(--ink)">${tot}</text><text x="${cx}" y="${cy + 24}" text-anchor="middle" font-size="12" fill="var(--mut)">hotels</text>`;
+  g += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="Noto Serif,Georgia,serif" font-weight="700" font-size="32" fill="var(--ink)">${tot}</text><text x="${cx}" y="${cy + 24}" text-anchor="middle" font-size="12" fill="var(--mut)">hotels</text>`;
   fig.innerHTML = svg(W, H, g, st.f.verdict ? 'dim' : '');
 };
 CH.scatter = fig => {
@@ -500,7 +504,7 @@ function vStandard() {
 
 // ---------- administration ----------
 function vAdmin() {
-  if (window.HSR_BACKEND === 'api' && st.adminRequired && !st.adminOk) return `<section class="card empty" style="max-width:520px;margin:20px auto">${I('lock', 'i big')}<h2 style="margin-top:8px">Administrator access</h2><p class="note">Enter the administrator password to manage sub-cities, woredas, settings and data.</p>
+  if (window.HSR_BACKEND === 'api' && st.adminRequired && !st.adminOk) return `<section class="card empty" style="max-width:520px;margin:20px auto">${I('lock', 'i big')}<h2 style="margin-top:8px">Administrator access</h2><p class="note">Sign out and sign in with the administrator account, or enter the administrator password here to manage sub-cities, woredas, settings and data.</p>
     <form data-form="unlock" class="row" style="justify-content:center;margin-top:12px"><input type="password" id="adm-key" placeholder="Administrator password" autocomplete="current-password" style="max-width:280px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;font-size:16px;background:var(--surf)"><button class="btn pri">${I('unlock')}Unlock</button></form></section>`;
   const locs = LOC(), hs = hotelList(), A = Object.values(st.assess);
   const hotelsIn = (sub, wor) => hs.filter(h => h.subcity === sub && (wor === undefined || h.woreda === wor)).length;
@@ -533,10 +537,10 @@ function vAdmin() {
   <section class="card"><header><div class="grow"><h2>Data</h2><p>${window.HSR_BACKEND === 'api' ? 'Download a backup regularly. Restoring replaces all hotels, assessments and settings with the file contents.' : 'Sample records can be removed here.'}</p></div></header>
     <div class="row">${window.HSR_BACKEND === 'api' ? `<a class="btn pri" href="api/export" download>${I('down')}Download backup</a><label class="btn">${I('up')}Restore from backup…<input type="file" id="importFile" accept="application/json,.json" hidden ${dis()}></label>` : ''}
     <button class="btn del" data-act="del-samples" ${samples && !ro() ? '' : 'disabled'}>${I('trash')}${st.confirmSamples ? 'Click again to remove' : 'Remove sample records'} (${samples})</button></div></section></div>
-  <section class="card" style="margin-top:18px"><header><div class="grow"><h2>Access</h2></div>${window.HSR_BACKEND === 'api' && st.adminRequired ? `<button class="btn" data-act="adm-lock">${I('lock')}Lock administration</button>` : ''}</header>
-    <ul class="checks">${window.HSR_BACKEND === 'api' ? `<li><span class="ok">${I('check')}</span><span>Everyone signs in with the site user name and password (<b>APP_USER</b> / <b>APP_PASSWORD</b> in the Render dashboard → Environment).</span></li>
-    <li><span class="${st.adminRequired ? 'ok' : 'q'}">${I(st.adminRequired ? 'check' : 'alert')}</span><span>${st.adminRequired ? 'Area lists, settings and restore need the separate administrator password (<b>ADMIN_PASSWORD</b>).' : 'No ADMIN_PASSWORD is set, so every signed-in user can change area lists and settings. Add ADMIN_PASSWORD in Render to restrict this.'}</span></li>
-    <li><span class="ok">${I('check')}</span><span>To change either password, edit it in Render and redeploy; share the new one with your team.</span></li>`
+  <section class="card" style="margin-top:18px"><header><div class="grow"><h2>Access</h2></div>${window.HSR_BACKEND === 'api' && st.adminRequired && st.me?.role !== 'admin' ? `<button class="btn" data-act="adm-lock">${I('lock')}Lock administration</button>` : ''}</header>
+    <ul class="checks">${window.HSR_BACKEND === 'api' ? `<li><span class="ok">${I('check')}</span><span>Inspectors sign in on the sign-in page with <b>APP_USER</b> / <b>APP_PASSWORD</b>; administrators with <b>ADMIN_USER</b> / <b>ADMIN_PASSWORD</b> (Render dashboard → Environment). You are signed in as <b>${esc(st.me?.user || '')}</b> (${st.me?.role === 'admin' ? 'administrator' : 'inspector'}).</span></li>
+    <li><span class="${st.adminRequired ? 'ok' : 'q'}">${I(st.adminRequired ? 'check' : 'alert')}</span><span>${st.adminRequired ? 'Area lists, settings and restore are limited to the administrator account.' : 'No ADMIN_PASSWORD is set, so every signed-in user can change area lists and settings. Add ADMIN_PASSWORD in Render to restrict this.'}</span></li>
+    <li><span class="ok">${I('check')}</span><span>Sessions last 12 hours. Changing a password in Render and redeploying signs everyone out.</span></li>`
     : `<li><span class="ok">${I('check')}</span><span>Who can view or edit is set from this page's Share menu. Contributors and above can change data.</span></li>`}</ul></section>`;
 }
 function locMut(fn) { const list = JSON.parse(JSON.stringify(st.settings.locations?.subcities || [])); const r = fn(list); if (r === false) return; saveLocs(list); render(); }

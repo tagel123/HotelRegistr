@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Hotel Star Re-Assessment · Bishoftu City Administration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0d0d);--panel:light-dark(#f8f8f8,#141414);--tile:light-dark(#f0f0f0,#1c1c1c);--ink:light-dark(#0d0d0d,#ededed);--mut:light-dark(#5c5c5c,#a3a3a3);--faint:light-dark(#888,#777);--line:light-dark(rgb(13 13 13/.1),rgb(255 255 255/.1));--pri:light-dark(#0d0d0d,#ededed);--pri-ink:light-dark(#fff,#0d0d0d);--bad:#dc3c3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.55 Geist,ui-sans-serif,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);padding:8px;gap:8px}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.side::after{content:"";position:absolute;inset:auto -10% -30% 20%;height:60%;background:radial-gradient(closest-side,light-dark(rgb(13 13 13/.06),rgb(255 255 255/.06)),transparent);pointer-events:none}
+.gov{display:flex;align-items:center;gap:16px}
+.oflag{width:92px;height:46px;border-radius:4px;flex:none;box-shadow:0 0 0 1px var(--line),0 6px 18px -8px rgb(0 0 0/.35)}
+.gov small{display:block;color:var(--mut);font-size:12.5px}.gov b{display:block;font:700 22px/1.2 "Noto Serif",Georgia,serif;margin:2px 0}.gov i{color:var(--mut)}
+.tri{height:4px;border-radius:2px;margin:26px 0 0;width:120px;background:linear-gradient(90deg,#e1251b 0 33.3%,#fff 33.3% 66.6%,#111 66.6%);box-shadow:0 0 0 1px var(--line)}
+.pitch{margin:auto 0;max-width:520px;padding:40px 0}
+.pitch h1{font:700 clamp(30px,3.6vw,46px)/1.08 "Noto Serif",Georgia,serif;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
+.pitch p{color:var(--mut);font-size:16px;margin:0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:28px}
+.facts div{background:var(--tile);border-radius:14px;padding:14px}.facts b{display:block;font:700 22px/1 "Noto Serif",Georgia,serif}.facts span{font-size:12.5px;color:var(--mut)}
+.foot{font-size:12.5px;color:var(--faint)}
+.main{display:grid;place-items:center;padding:24px}
+form{width:min(400px,100%)}
+form h2{font:700 26px/1.15 "Noto Serif",Georgia,serif;margin:0 0 6px}form .sub{color:var(--mut);margin:0 0 26px}
+label{display:block;font-size:13.5px;font-weight:500;color:var(--mut);margin:0 0 6px}
+.field{position:relative;margin-bottom:16px}
+input{width:100%;min-height:48px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 14px;font:inherit;font-size:16px;transition:border-color .15s,box-shadow .15s}
+input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px light-dark(rgb(13 13 13/.08),rgb(255 255 255/.1))}
+.eye{position:absolute;right:6px;bottom:6px;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--mut);cursor:pointer;display:grid;place-items:center}
+.eye:hover{background:var(--tile);color:var(--ink)}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.go{width:100%;min-height:48px;border:0;border-radius:999px;background:var(--pri);color:var(--pri-ink);font:600 15px Geist,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;transition:transform .15s,opacity .15s}
+.go:hover{transform:translateY(-1px);opacity:.92}.go:disabled{opacity:.6}
+.msg{display:none;gap:10px;align-items:flex-start;border-radius:12px;padding:10px 12px;margin-bottom:16px;font-size:14px;background:light-dark(#fdecee,#3a1418);color:light-dark(#9b1c38,#ffb8c6)}.msg.ok{background:var(--tile);color:var(--ink)}
+.msg.on{display:flex}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}
+.roles div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--mut)}.roles b{display:block;color:var(--ink);font-size:13.5px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:880px){body{grid-template-columns:minmax(0,1fr)}.pitch{padding:24px 0 8px}.pitch h1{font-size:28px}.facts{display:none}.main{padding:16px 8px 32px}.side .foot{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section class="side" aria-label="Bishoftu City Administration">
+  <div class="gov"><svg class="oflag" viewBox="0 0 60 30" role="img" aria-label="Flag of Oromia Regional State"><rect width="60" height="10" fill="#e1251b"/><rect y="10" width="60" height="10" fill="#fff"/><rect y="20" width="60" height="10" fill="#111"/><g transform="translate(30 15)"><rect x="-.9" y="-1.2" width="1.8" height="6.4" rx=".6" fill="#6b4423"/><path d="M0 2.2-3.2 .2M0 1.4 3 -.3" stroke="#6b4423" stroke-width=".9" stroke-linecap="round"/><g fill="#2f8f3a"><ellipse cx="0" cy="-3.6" rx="6.4" ry="3"/><circle cx="-4.6" cy="-1.8" r="2.4"/><circle cx="4.6" cy="-1.8" r="2.4"/><circle cx="-2.2" cy="-5.6" r="2.4"/><circle cx="2.4" cy="-5.6" r="2.4"/><circle cx="0" cy="-1.6" r="2.6"/></g><g fill="#4fb35a"><circle cx="-2.6" cy="-4.4" r="1.3"/><circle cx="2" cy="-4.8" r="1.2"/><circle cx="4.4" cy="-2.4" r="1"/></g></g></svg>
+    <div><small>Federal Democratic Republic of Ethiopia · Oromia Regional State</small><b id="en">Bishoftu City Administration</b><i id="om" lang="om">Bulchiinsa Magaalaa Bishooftuu</i></div></div>
+  <div class="tri" aria-hidden="true"></div>
+  <div class="pitch"><h1>Hotel star re-assessment</h1><p>Register hotels, inspect every criterion of ES 3808-1:2014, and see which hotels keep, lose or qualify for a higher star.</p>
+    <div class="facts"><div><b>12</b><span>categories</span></div><div><b>25</b><span>compulsory checks</span></div><div><b>1–5★</b><span>plus Deluxe</span></div></div></div>
+  <div class="foot">Bishoftu · Oromia · Ethiopia</div>
+</section>
+<main class="main">
+  <form method="post" action="/login" id="f" autocomplete="on">
+    <h2>Sign in</h2><p class="sub">Use the account given to you by the system administrator.</p>
+    <div class="msg" id="msg" role="alert"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 9v5M12 17.5v.5"/></svg><span id="msgt"></span></div>
+    <div class="field"><label for="u">User name</label><input id="u" name="username" autocomplete="username" required autofocus></div>
+    <div class="field"><label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required>
+      <button type="button" class="eye" id="eye" aria-label="Show password"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <button class="go" id="go">Sign in <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <div class="roles"><div><b>Inspector</b>Register hotels and carry out assessments.</div><div><b>Administrator</b>Also manages sub-cities, woredas, settings and data.</div></div>
+  </form>
+</main>
+<script>
+{
+  const q = new URLSearchParams(location.search), m = document.getElementById('msg'), t = document.getElementById('msgt');
+  const show = (txt, ok) => { t.textContent = txt; m.classList.add('on'); m.classList.toggle('ok', !!ok); };
+  if (q.get('e') === '1') show('User name or password is incorrect.');
+  else if (q.get('e') === 'locked') show('Too many failed attempts. Please wait 15 minutes and try again.');
+  else if (q.get('out')) show('You have signed out.', true);
+  const p = document.getElementById('p'), eye = document.getElementById('eye');
+  eye.onclick = () => { const on = p.type === 'password'; p.type = on ? 'text' : 'password'; eye.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); p.focus(); };
+  document.getElementById('f').addEventListener('submit', () => { const g = document.getElementById('go'); g.disabled = true; g.firstChild.textContent = 'Signing in… '; });
+  fetch('/api/brand').then(r => r.ok ? r.json() : null).then(d => { if (!d) return; if (d.city) document.getElementById('en').textContent = d.city; if (d.cityOm) document.getElementById('om').textContent = d.cityOm; }).catch(() => {});
+}
+</script>
+</body>
+</html>
